@@ -1,0 +1,19 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "spica-web",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev"],
+      "port": 3000,
+      "autoPort": true
+    },
+    {
+      "name": "cv-micaela-preview",
+      "runtimeExecutable": "C:\\Users\\Usuario\\AppData\\Local\\Microsoft\\WindowsApps\\python.exe",
+      "runtimeArgs": ["-m", "http.server", "4510", "--directory", "C:\\Users\\Usuario\\Downloads\\CV Micaela Palavecino", "--bind", "127.0.0.1"],
+      "port": 4510,
+      "autoPort": true
+    }
+  ]
+}

@@ -24,6 +24,7 @@ const CURSOS = [
   { label: "Astrología — Nivel 3", href: "/formaciones/astrologia" },
   { label: "Biodecodificación", href: "/formaciones/biodecodificacion" },
   { label: "Constelaciones Familiares", href: "/formaciones/constelaciones-familiares" },
+  { label: "Tarot Terapéutico", href: "/formaciones/tarot-terapeutico" },
 ];
 
 /* ── Cortina clip-path ──────────────────────────────────────────── */
@@ -197,7 +198,7 @@ export default function MobileMenu({ onClose }: Props) {
                           key={f.label}
                           href={f.href}
                           onClick={onClose}
-                          className="py-2.5 text-center font-sans text-base text-spica-text-secondary hover:text-spica-red transition-colors duration-150"
+                          className="py-2.5 text-center font-sans text-sm font-medium uppercase tracking-wide text-spica-text-secondary hover:text-spica-red transition-colors duration-150"
                         >
                           {f.label}
                         </Link>
@@ -252,7 +253,7 @@ export default function MobileMenu({ onClose }: Props) {
                           key={c.label}
                           href={c.href}
                           onClick={onClose}
-                          className="py-2.5 text-center font-sans text-base text-spica-text-secondary hover:text-spica-red transition-colors duration-150"
+                          className="py-2.5 text-center font-sans text-sm font-medium uppercase tracking-wide text-spica-text-secondary hover:text-spica-red transition-colors duration-150"
                         >
                           {c.label}
                         </Link>

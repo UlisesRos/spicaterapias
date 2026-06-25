@@ -9,27 +9,32 @@ const CURSOS = [
   {
     nombre: "Astrología — Nivel 1",
     href: "/formaciones/astrologia",
-    image: "/images/terapias/carta-natal.jpg",
+    image: "/images/galeria/astrologia-1.jpg",
   },
   {
     nombre: "Astrología — Nivel 2",
     href: "/formaciones/astrologia",
-    image: "/images/terapias/constelaciones-individuales.jpg",
+    image: "/images/galeria/astrologia-3.png",
   },
   {
     nombre: "Astrología — Nivel 3",
     href: "/formaciones/astrologia",
-    image: "/images/terapias/lectura-tarot.jpg",
+    image: "/images/galeria/astrologia-4.png",
   },
   {
     nombre: "Biodecodificación",
     href: "/formaciones/biodecodificacion",
-    image: "/images/terapias/biodecodificacion.jpg",
+    image: "/images/galeria/biodecodificacion-2.png",
   },
   {
     nombre: "Constelaciones Familiares",
     href: "/formaciones/constelaciones-familiares",
-    image: "/images/terapias/constelaciones-grupales.jpg",
+    image: "/images/galeria/constelaciones-familiares-2.png",
+  },
+  {
+    nombre: "Tarot Terapéutico",
+    href: "/formaciones/tarot-terapeutico",
+    image: "/images/galeria/curso-tarot-2.png",
   },
 ];
 
@@ -113,7 +118,7 @@ export default function CursosDropdown({ onClose }: Props) {
                   href={c.href}
                   onClick={onClose}
                   onMouseEnter={() => setHoveredItem(c)}
-                  className="block py-2 font-serif text-base text-spica-text-primary
+                  className="block py-2 font-sans text-xs font-medium uppercase tracking-widest text-spica-text-primary
                              hover:text-spica-red transition-colors duration-150 whitespace-nowrap"
                 >
                   {c.nombre}

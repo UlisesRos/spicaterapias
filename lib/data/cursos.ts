@@ -21,6 +21,7 @@ interface CursoBase {
   heroImage: string;
   queEsImage: string;
   queEsImagePosition?: string;
+  claseGratuitaUrl?: string;
   porQueLoEnseña: string[];
   paraQuien: string[];
   paraQuienNo: string[];
@@ -53,8 +54,8 @@ export const CURSOS_DATA: Curso[] = [
       "El cielo como mapa de lo que sos.",
       "Astrología desde la raíz hasta la práctica clínica.",
     ],
-    heroImage: "/images/terapias/carta-natal.jpg",
-    queEsImage: "/images/galeria/foto-2.webp",
+    heroImage: "/images/galeria/astrologia-2.png",
+    queEsImage: "/images/galeria/astrologia-1.jpg",
     porQueLoEnseña: [
       "La Astrología fue la primera herramienta que me cambió la perspectiva por completo. No como predicción — sino como lenguaje. Un sistema de símbolos milenario que puede leer el alma humana con una precisión que todavía me asombra después de años de práctica.",
       "La enseño porque creo que es una de las herramientas de autoconocimiento más completas que existen — y porque quiero que más personas tengan acceso a ese lenguaje. No solo para leer cartas ajenas, sino para entender la propia.",
@@ -164,8 +165,8 @@ export const CURSOS_DATA: Curso[] = [
       "Una mirada que cambia cómo entendés el dolor.",
       "Biodecodificación Integral — formación completa.",
     ],
-    heroImage: "/images/terapias/biodecodificacion.jpg",
-    queEsImage: "/images/galeria/foto-8.webp",
+    heroImage: "/images/galeria/biodecodificacion-1.png",
+    queEsImage: "/images/galeria/biodecodificacion-2.png",
     porQueLoEnseña: [
       "La Biodecodificación me dio un marco para entender lo que ninguna otra disciplina me había podido dar: por qué enfermamos. No como castigo, no por mala suerte — sino como respuesta biológica a conflictos no resueltos.",
       "Enseño esta formación porque cambió mi manera de ver el sufrimiento — el propio y el de quienes acompaño. Cuando empezás a ver la lógica detrás de los síntomas, todo cambia. La relación con el cuerpo, con la historia, con la familia.",
@@ -289,8 +290,8 @@ export const CURSOS_DATA: Curso[] = [
       "Aprendé a ver el campo. Aprendé a reordenarlo.",
       "Formación en Constelaciones Familiares.",
     ],
-    heroImage: "/images/terapias/constelaciones-grupales.jpg",
-    queEsImage: "/images/galeria/constelaciones.jpg",
+    heroImage: "/images/galeria/constelaciones-familiares-1.png",
+    queEsImage: "/images/galeria/constelaciones-familiares-2.png",
     queEsImagePosition: "left center",
     porQueLoEnseña: [
       "Las Constelaciones son, en mi experiencia clínica, la herramienta que trabaja donde las demás no llegan: en la lógica sistémica del campo familiar. El campo que heredamos y que a veces ni sabemos que llevamos.",
@@ -357,7 +358,7 @@ export const CURSOS_DATA: Curso[] = [
         titulo: "Módulo 3 — Constelaciones Individuales",
         temas: [
           "Características y objetivos",
-          "Material de trabajo: vícores y representantes simbólicos",
+          "Material de trabajo: víncores y representantes simbólicos",
           "El rol del facilitador",
           "Alcance y límites de las Constelaciones Individuales",
           "Metodología paso a paso",
@@ -374,6 +375,97 @@ export const CURSOS_DATA: Curso[] = [
           "Observación y lectura de resultados",
           "Metodología para grupos presenciales y virtuales",
           "Las Constelaciones Virtuales: origen y adaptación pandémica",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "tarot-terapeutico",
+    tipo: "lineal",
+    nombre: "Formación en Tarot Terapéutico",
+    subtitulo: "El Tarot como lenguaje simbólico para el autoconocimiento y el acompañamiento personal.",
+    badge: "Formación · 4 módulos · Online",
+    claseGratuitaUrl: "https://www.youtube.com/watch?v=AXBzDKcgEnc",
+    typewriterTexts: [
+      "Las cartas no predicen. Revelan.",
+      "Una práctica profunda, ética y terapéutica.",
+      "Formación en Tarot Terapéutico.",
+    ],
+    heroImage: "/images/galeria/curso-tarot-1.png",
+    queEsImage: "/images/galeria/curso-tarot-2.png",
+    porQueLoEnseña: [
+      "El Tarot lleva años siendo parte de mi práctica como herramienta de autoconocimiento. No como predicción — sino como espejo. Un lenguaje simbólico que tiene el poder de nombrar lo que todavía no tiene palabras.",
+      "Lo enseño porque creo que el Tarot, bien sostenido, puede ser una de las herramientas más honestas y profundas para acompañar procesos personales. Y porque quiero que quienes lo aprendan lo hagan desde un lugar ético, respetuoso y con real comprensión de cada símbolo.",
+      "Esta formación es 100% online, a tu propio ritmo, con acceso de por vida. Cuatro módulos que van desde la historia y los fundamentos hasta la práctica profesional — para que puedas usar el Tarot tanto en tu propio proceso como en el acompañamiento de otros.",
+    ],
+    paraQuien: [
+      "Personas que quieren usar el Tarot como herramienta de introspección y diálogo con su mundo interno",
+      "Terapeutas y guías que desean integrar el Tarot en sus sesiones profesionales",
+      "Principiantes curiosos que quieren aprender desde una base ética y simbólica",
+      "Quienes buscan alejarse de la adivinación y acercarse al autoconocimiento genuino",
+    ],
+    paraQuienNo: [
+      "Quienes buscan aprender a 'predecir el futuro' con las cartas",
+      "Personas que esperan respuestas mágicas o certezas sobre lo que va a pasar",
+      "Quienes no están dispuestos a hacer su propio proceso personal durante la formación",
+    ],
+    comoEsEstudiar: [
+      "4 módulos grabados — estudiás a tu propio ritmo, cuando y donde quieras",
+      "Acceso de por vida al contenido, sin fechas límite ni presión de tiempo",
+      "PDFs con guías y ejercicios para profundizar cada módulo",
+      "Formación 100% online — sin necesidad de coordinar horarios",
+      "Acompañamiento de Silvana para consultas durante el proceso",
+    ],
+    datos: [
+      { label: "Modalidad", valor: "100% Online" },
+      { label: "Formato", valor: "12 clases grabadas" },
+      { label: "Ritmo", valor: "A tu ritmo · Sin fechas" },
+      { label: "Acceso", valor: "De por vida" },
+    ],
+    seo: {
+      title: "Formación en Tarot Terapéutico — Online",
+      description:
+        "Formación en Tarot Terapéutico con Silvana Fernández. 4 módulos, 12 clases grabadas, 100% online. Aprendé el Tarot como herramienta de autoconocimiento.",
+    },
+    modulos: [
+      {
+        titulo: "Módulo 1 — Historia y Fundamentos",
+        temas: [
+          "Origen del Tarot y su evolución a lo largo de la historia",
+          "Del juego de cartas a la herramienta de autoexploración simbólica",
+          "El Tarot Terapéutico: diferencias con la adivinación",
+          "Introducción al lenguaje simbólico de los arcanos",
+          "Encuadre ético para la práctica terapéutica",
+        ],
+      },
+      {
+        titulo: "Módulo 2 — El Viaje de los Arcanos Mayores",
+        temas: [
+          "Los 22 Arcanos Mayores como etapas evolutivas del ser humano",
+          "El recorrido del Loco al Mundo: un mapa de la consciencia",
+          "Simbología, arquetipos y significado profundo de cada arcano",
+          "Cómo leer los Arcanos desde una perspectiva psicológica y terapéutica",
+          "Ejercicios de autoexploración con los Arcanos Mayores",
+        ],
+      },
+      {
+        titulo: "Módulo 3 — Lectura Terapéutica",
+        temas: [
+          "Técnicas de lectura centradas en el consultante",
+          "Formulación de preguntas abiertas y orientadas al proceso",
+          "Tiradas terapéuticas: diseño e interpretación",
+          "Encuadre y límites en la consulta de Tarot",
+          "Integración del relato del consultante en la lectura",
+        ],
+      },
+      {
+        titulo: "Módulo 4 — Práctica Profesional",
+        temas: [
+          "Integración del Tarot en consultas y sesiones terapéuticas",
+          "Desarrollo de estilo personal como lectora/lector",
+          "Cómo acompañar procesos de transformación con el Tarot",
+          "Ética profesional y cuidado del consultante",
+          "Práctica integradora y próximos pasos en tu camino con el Tarot",
         ],
       },
     ],

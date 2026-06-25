@@ -44,13 +44,13 @@ export const TERAPIAS_DATA: Terapia[] = [
       "El sistema que te lleva. La sesión que lo reordena.",
       "A veces el origen está más atrás de lo que imaginás.",
     ],
-    heroImage: "/images/terapias/constelaciones-individuales.jpg",
-    queEsImage: "/images/galeria/constelaciones.jpg",
+    heroImage: "/images/galeria/constelaciones-individuales-1.png",
+    queEsImage: "/images/galeria/constelaciones-individuales-2.png",
     duracion: "~1h 15 min",
     modalidad: ["Presencial", "Videollamada", "Zoom"],
     queEs: [
       "Cada uno de nosotros nació dentro de un sistema. Una familia, con sus lealtades invisibles, sus exclusiones, sus traumas no resueltos. Cuando algo duele — en el cuerpo, en los vínculos, en el trabajo, en el dinero — a veces el origen no está donde lo buscamos. Está en el sistema.",
-      "En una sesión individual trabajo con vícores — pequeñas figuras que representan a los miembros de tu historia familiar. A través de ellos podemos ver cómo está organizado ese campo, qué desorden produce el síntoma, y qué movimiento es necesario para reordenarlo.",
+      "En una sesión individual trabajo con víncores — pequeñas figuras que representan a los miembros de tu historia familiar. A través de ellos podemos ver cómo está organizado ese campo, qué desorden produce el síntoma, y qué movimiento es necesario para reordenarlo.",
       "Lo que emerge en una constelación no viene del análisis racional. El campo sabe lo que el consultante todavía no puede ver — y eso es exactamente lo que hace que esta herramienta sea tan precisa.",
     ],
     comoFunciona: {
@@ -66,7 +66,7 @@ export const TERAPIAS_DATA: Terapia[] = [
           numero: "02",
           titulo: "Construcción del sistema",
           descripcion:
-            "Armamos juntos el sistema con los vícores. Cada figura representa a alguien de tu historia familiar o de tu campo.",
+            "Armamos juntos el sistema con los víncores. Cada figura representa a alguien de tu historia familiar o de tu campo.",
         },
         {
           numero: "03",
@@ -100,7 +100,7 @@ export const TERAPIAS_DATA: Terapia[] = [
     datos: [
       { label: "Duración", valor: "~1h 15 minutos" },
       { label: "Modalidad", valor: "Presencial · Videollamada · Zoom" },
-      { label: "Herramientas", valor: "Vícores o muñecos representativos" },
+      { label: "Herramientas", valor: "Víncores o muñecos representativos" },
       { label: "Agenda", valor: "Coordinamos día y horario" },
     ],
     seo: {
@@ -120,15 +120,15 @@ export const TERAPIAS_DATA: Terapia[] = [
       "Cuando el campo habla con todos al mismo tiempo.",
       "Una experiencia que va más allá de tu historia individual.",
     ],
-    heroImage: "/images/terapias/constelaciones-grupales.jpg",
-    queEsImage: "/images/galeria/constelaciones.jpg",
+    heroImage: "/images/galeria/constelaciones-grupales-1.png",
+    queEsImage: "/images/galeria/constelaciones-grupales-2.png",
     queEsImagePosition: "left center",
     duracion: "~3 horas",
     modalidad: ["Presencial"],
     queEs: [
       "Lo que más sorprende de los talleres grupales es que todos salen movidos — incluso quienes vinieron a 'solo observar'.",
       "El grupo no es casual. Las personas que llegan comparten temas en resonancia aunque no lo sepan. Cuando alguien presenta su caso y los demás representan, algo de ese campo resuena profundamente en cada uno.",
-      "Los talleres son de 6 a 15 personas. Se trabajan 3 o 4 casos por encuentro de ~3 horas. Podés llegar como presentante, representante o espectador. Las tres experiencias son internas y transformadoras — cada una a su manera.",
+      "Los talleres son de 6 a 15 personas. Se trabajan 3 o 4 casos por encuentro de ~3 horas. Podés llegar como consultante, representante o espectador. Las tres experiencias son internas y transformadoras — cada una a su manera.",
     ],
     comoFunciona: {
       intro: "El taller tiene estructura, pero el campo tiene su propio ritmo.",
@@ -195,8 +195,8 @@ export const TERAPIAS_DATA: Terapia[] = [
       "Hay una lógica detrás de lo que te duele.",
       "4 a 6 sesiones para leer el código del malestar.",
     ],
-    heroImage: "/images/terapias/biodecodificacion.jpg",
-    queEsImage: "/images/galeria/foto-5.jpg",
+    heroImage: "/images/galeria/biodecodificacion-1.png",
+    queEsImage: "/images/galeria/biodecodificacion-2.png",
     duracion: "4 a 6 sesiones (una cada 15 días)",
     modalidad: ["Presencial", "Videollamada", "Zoom"],
     queEs: [
@@ -270,8 +270,8 @@ export const TERAPIAS_DATA: Terapia[] = [
       "Tu carta natal es el mapa de tus energías — no tu destino.",
       "2h30 para entender el cielo que tenías al nacer.",
     ],
-    heroImage: "/images/terapias/carta-natal.jpg",
-    queEsImage: "/images/galeria/foto-2.webp",
+    heroImage: "/images/galeria/carta-natal-1.png",
+    queEsImage: "/images/galeria/carta-natal-2.png",
     duracion: "2h 30min a 3 horas",
     modalidad: ["Presencial", "Zoom"],
     queEs: [
@@ -345,7 +345,7 @@ export const TERAPIAS_DATA: Terapia[] = [
       "Una sesión de 1h15 con lo que el tarot quiere decirte.",
     ],
     heroImage: "/images/terapias/lectura-tarot.jpg",
-    queEsImage: "/images/galeria/tarot.jpg",
+    queEsImage: "/images/galeria/tarot-1.png",
     duracion: "~1h 15 min",
     modalidad: ["Presencial", "Videollamada"],
     queEs: [
@@ -406,8 +406,8 @@ export const TERAPIAS_DATA: Terapia[] = [
       "50 minutos para alinearte sin analizar.",
       "Un espacio donde solo tenés que recibir.",
     ],
-    heroImage: "/images/terapias/reiki.jpg",
-    queEsImage: "/images/galeria/foto-6.jpg",
+    heroImage: "/images/terapias/reiki-1.jpg",
+    queEsImage: "/images/terapias/reiki.jpg",
     duracion: "~50 minutos",
     modalidad: ["Presencial"],
     queEs: [
@@ -468,8 +468,8 @@ export const TERAPIAS_DATA: Terapia[] = [
       "32 puntos. Silencio mental que no esperabas.",
       "50 minutos que destavan lo que funciona en automático.",
     ],
-    heroImage: "/images/terapias/barras-de-access.jpg",
-    queEsImage: "/images/galeria/foto-7.jpg",
+    heroImage: "/images/galeria/barra-access-1.png",
+    queEsImage: "/images/galeria/barra-access-2.png",
     duracion: "~50 minutos",
     modalidad: ["Presencial"],
     queEs: [

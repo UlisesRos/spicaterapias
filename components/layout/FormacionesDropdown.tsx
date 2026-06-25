@@ -9,12 +9,12 @@ const TERAPIAS = [
   {
     nombre: "Constelaciones Individuales",
     href: "/terapias/constelaciones-individuales",
-    image: "/images/terapias/constelaciones-individuales.jpg",
+    image: "/images/galeria/constelaciones-individuales-2.png",
   },
   {
     nombre: "Carta Natal y Revolución Solar",
     href: "/terapias/carta-natal",
-    image: "/images/terapias/carta-natal.jpg",
+    image: "/images/galeria/carta-natal-2.png",
   },
   {
     nombre: "Sesión de Reiki",
@@ -29,17 +29,17 @@ const TERAPIAS = [
   {
     nombre: "Biodecodificación",
     href: "/terapias/biodecodificacion",
-    image: "/images/terapias/biodecodificacion.jpg",
+    image: "/images/galeria/biodecodificacion-1.png",
   },
   {
     nombre: "Constelaciones Grupales",
     href: "/terapias/constelaciones-grupales",
-    image: "/images/terapias/constelaciones-grupales.jpg",
+    image: "/images/galeria/constelaciones-grupales-2.png",
   },
   {
     nombre: "Barras de Access",
     href: "/terapias/barras-de-access",
-    image: "/images/terapias/barras-de-access.jpg",
+    image: "/images/galeria/barra-access-2.png",
   },
 ];
 
@@ -122,7 +122,7 @@ export default function FormacionesDropdown({ onClose }: Props) {
                   href={f.href}
                   onClick={onClose}
                   onMouseEnter={() => setHoveredItem(f)}
-                  className="block py-2 font-serif text-base text-spica-text-primary
+                  className="block py-2 font-sans text-xs font-medium uppercase tracking-widest text-spica-text-primary
                              hover:text-spica-red transition-colors duration-150 whitespace-nowrap"
                 >
                   {f.nombre}

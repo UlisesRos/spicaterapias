@@ -7,7 +7,7 @@ import { staggerContainer, fadeInUp } from "@/lib/animations";
 const ITEMS = [
   {
     icon: Award,
-    text: "+5 años de experiencia",
+    text: "+7 años de experiencia",
     sub: "acompañando procesos individuales",
   },
   {

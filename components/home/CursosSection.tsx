@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRef, useEffect, useState } from "react";
-import { ArrowRight, MapPin, Video, Play } from "lucide-react";
+import { ArrowRight, MapPin, Video, Play, Globe } from "lucide-react";
 import SectionLabel from "@/components/ui/SectionLabel";
 
 const WHATSAPP_URL = "https://wa.me/5493416870630?text=Hola%20Silvana%2C%20te%20escribo%20desde%20la%20web%20de%20Spica%20Terapias%20y%20quisiera%20recibir%20m%C3%A1s%20informaci%C3%B3n.";
@@ -17,6 +17,7 @@ interface Curso {
   bg: string;
   /** Lighter accent for the badge and subtle accents */
   accent: string;
+  onlineOnly?: boolean;
 }
 
 const CURSOS: Curso[] = [
@@ -69,6 +70,17 @@ const CURSOS: Curso[] = [
     href: "/formaciones/constelaciones-familiares",
     bg: "#3d2010",
     accent: "#c4956a",
+  },
+  {
+    id: "tarot",
+    badge: "Formación · Online",
+    title: "Tarot Terapéutico.",
+    description:
+      "El Tarot como lenguaje simbólico y herramienta de autoconocimiento. 4 módulos grabados, acceso de por vida. Una práctica profunda, ética y alejada de la adivinación.",
+    href: "/formaciones/tarot-terapeutico",
+    bg: "#1c1242",
+    accent: "#9b85d4",
+    onlineOnly: true,
   },
 ];
 
@@ -223,15 +235,28 @@ export default function CursosSection() {
                       <div className="flex flex-wrap items-center gap-4 sm:gap-5">
                         {/* Modalities */}
                         <div className="flex flex-wrap items-center gap-3 sm:gap-4 text-white/45 text-xs sm:text-sm">
-                          <span className="flex items-center gap-1.5">
-                            <MapPin className="w-3 h-3 sm:w-3.5 sm:h-3.5" /> Presencial
-                          </span>
-                          <span className="flex items-center gap-1.5">
-                            <Video className="w-3 h-3 sm:w-3.5 sm:h-3.5" /> Zoom
-                          </span>
-                          <span className="flex items-center gap-1.5">
-                            <Play className="w-3 h-3 sm:w-3.5 sm:h-3.5" /> Asincrónico
-                          </span>
+                          {card.onlineOnly ? (
+                            <>
+                              <span className="flex items-center gap-1.5">
+                                <Globe className="w-3 h-3 sm:w-3.5 sm:h-3.5" /> 100% Online
+                              </span>
+                              <span className="flex items-center gap-1.5">
+                                <Play className="w-3 h-3 sm:w-3.5 sm:h-3.5" /> A tu ritmo
+                              </span>
+                            </>
+                          ) : (
+                            <>
+                              <span className="flex items-center gap-1.5">
+                                <MapPin className="w-3 h-3 sm:w-3.5 sm:h-3.5" /> Presencial
+                              </span>
+                              <span className="flex items-center gap-1.5">
+                                <Video className="w-3 h-3 sm:w-3.5 sm:h-3.5" /> Zoom
+                              </span>
+                              <span className="flex items-center gap-1.5">
+                                <Play className="w-3 h-3 sm:w-3.5 sm:h-3.5" /> Asincrónico
+                              </span>
+                            </>
+                          )}
                         </div>
                         {/* CTA */}
                         <Link

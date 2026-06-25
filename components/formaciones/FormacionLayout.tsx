@@ -30,6 +30,7 @@ export default function FormacionLayout({ curso }: { curso: Curso }) {
     <article className="overflow-x-hidden">
       <HeroSection curso={curso} />
       <PorQueLoEnseñaSection curso={curso} />
+      {curso.claseGratuitaUrl && <ClaseGratuitaSection url={curso.claseGratuitaUrl} />}
       <ParaQuienSection curso={curso} />
       <EstructuraSection curso={curso} />
       <ComoEsEstudiarSection curso={curso} />
@@ -141,6 +142,46 @@ function PorQueLoEnseñaSection({ curso }: { curso: Curso }) {
               sizes="(max-width: 1024px) 100vw, 380px" />
           </motion.div>
         </div>
+      </div>
+    </section>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════════════════ */
+/* CLASE GRATUITA                                                          */
+/* ═══════════════════════════════════════════════════════════════════════ */
+
+function ClaseGratuitaSection({ url }: { url: string }) {
+  const embedUrl = url.replace("watch?v=", "embed/");
+  return (
+    <section className="bg-spica-bg-section py-24 lg:py-32">
+      <div className="max-w-5xl mx-auto px-6 sm:px-8 lg:px-12">
+        <motion.div {...fadeUp(0)} className="mb-3">
+          <SectionLabel>Clase gratuita</SectionLabel>
+        </motion.div>
+        <motion.h2 {...fadeUp(0.1)}
+          className="font-serif text-[clamp(2rem,4vw,3rem)] text-spica-text-primary leading-tight tracking-tight mb-4"
+        >
+          Probá una clase antes de inscribirte.
+        </motion.h2>
+        <motion.p {...fadeUp(0.18)}
+          className="font-sans text-lg text-spica-text-secondary leading-relaxed mb-12 max-w-xl"
+        >
+          Mirá esta clase introductoria gratuita para conocer la propuesta, el estilo y el enfoque de la formación.
+        </motion.p>
+        <motion.div
+          {...fadeUp(0.28)}
+          className="relative w-full overflow-hidden rounded-2xl shadow-2xl"
+          style={{ aspectRatio: "16/9" }}
+        >
+          <iframe
+            src={embedUrl}
+            title="Clase gratuita"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowFullScreen
+            className="absolute inset-0 w-full h-full border-0"
+          />
+        </motion.div>
       </div>
     </section>
   );

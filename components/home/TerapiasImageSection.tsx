@@ -13,6 +13,7 @@ const WHATSAPP_URL = "https://wa.me/5493416870630?text=Hola%20Silvana%2C%20te%20
 const TERAPIAS = [
   {
     slug: "constelaciones-individuales",
+    image: "/images/galeria/constelaciones-individuales-2.png",
     title: "Constelaciones Individuales",
     desc: "Sesión de 1hs 15min. Detectamos el desorden que genera el síntoma y lo reordenamos.",
     fallback: "linear-gradient(145deg, #c4956a 0%, #7a4a28 100%)",
@@ -20,6 +21,7 @@ const TERAPIAS = [
   },
   {
     slug: "carta-natal",
+    image: "/images/galeria/carta-natal-2.png",
     title: "Carta Natal y Revolución Solar",
     desc: "Sesión de 2:30hs a 3hs. Conocé tu energía, tu potencial y el mapa de tu vida.",
     fallback: "linear-gradient(145deg, #5a4a8a 0%, #2a1a5a 100%)",
@@ -27,13 +29,15 @@ const TERAPIAS = [
   },
   {
     slug: "reiki",
+    image: "/images/terapias/reiki.jpg",
     title: "Sesión de Reiki",
     desc: "Terapia energética de imposición de manos, 50min. Presencial en Rosario.",
     fallback: "linear-gradient(145deg, #4a7a5a 0%, #1a4a2a 100%)",
     desktopGrid: { gridColumn: "3", gridRow: "1 / span 2" },
   },
   {
-    slug: "lectura-tarot",
+    slug: "tarot",
+    image: "/images/galeria/tarot-1.png",
     title: "Lectura de Tarot",
     desc: "Sesión de 1hs 15min. Claridad y herramientas de autoconocimiento para tus preguntas.",
     fallback: "linear-gradient(145deg, #8a2a2a 0%, #4a0a0a 100%)",
@@ -41,6 +45,7 @@ const TERAPIAS = [
   },
   {
     slug: "biodecodificacion",
+    image: "/images/galeria/biodecodificacion-2.png",
     title: "Biodecodificación",
     desc: "Tratamiento de 4 a 6 sesiones. Un proceso profundo de indagación y comprensión.",
     fallback: "linear-gradient(145deg, #9a5a3a 0%, #5a2a10 100%)",
@@ -48,6 +53,7 @@ const TERAPIAS = [
   },
   {
     slug: "constelaciones-grupales",
+    image: "/images/galeria/constelaciones-grupales-2.png",
     title: "Constelaciones Grupales",
     desc: "Talleres de 3hs o más con grupos de 6 a 15 personas. Todos constelan.",
     fallback: "linear-gradient(145deg, #6a3a8a 0%, #3a1a5a 100%)",
@@ -55,6 +61,7 @@ const TERAPIAS = [
   },
   {
     slug: "barras-de-access",
+    image: "/images/galeria/barra-access-2.png",
     title: "Barras de Access",
     desc: "Sesión de 50min en camilla. Estimulación de 32 puntos energéticos en la cabeza.",
     fallback: "linear-gradient(145deg, #3a6a8a 0%, #1a3a5a 100%)",
@@ -64,6 +71,7 @@ const TERAPIAS = [
 
 function TerapiaCard({
   slug,
+  image,
   title,
   desc,
   fallback,
@@ -71,6 +79,7 @@ function TerapiaCard({
   inView,
 }: {
   slug: string;
+  image: string;
   title: string;
   desc: string;
   fallback: string;
@@ -95,7 +104,7 @@ function TerapiaCard({
       >
         {/* Imagen optimizada por Next.js — convierte a WebP y redimensiona */}
         <Image
-          src={`/images/terapias/${slug}.jpg`}
+          src={image}
           alt={title}
           fill
           sizes="(max-width: 1024px) 50vw, 33vw"

@@ -24,6 +24,7 @@ const CERTS: Tag[] = [
   { label: "Maestra de Reiki Usui. 2016.",                  v: "sage"     },
   { label: "Terapeuta en Biodecodificación Rizoma. 2018.",  v: "red"      },
   { label: "Psicóloga, UNR.",                               v: "warm"     },
+  { label: "Consteladora, UAI.",                            v: "outline"  },
 ];
 
 // 4 copias para loop sin corte en cualquier ancho de pantalla

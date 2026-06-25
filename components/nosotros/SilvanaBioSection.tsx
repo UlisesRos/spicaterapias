@@ -96,7 +96,7 @@ export default function SilvanaBioSection() {
             </div>
             <h3 className="font-serif text-3xl xl:text-4xl text-spica-text-primary leading-[1.2] tracking-tight mb-7">
               Profesora de Astrología,<br />
-              Filósofa y terapeuta holística.
+              Prof. y Licenciada en Filosofía y Terapeuta Holística.
             </h3>
             <div className="flex flex-col gap-4 mb-8">
               {BIO.map((para, i) => (
@@ -145,7 +145,7 @@ export default function SilvanaBioSection() {
             </div>
             <h3 className="font-serif text-2xl text-spica-text-primary leading-[1.2] mb-4">
               Profesora de Astrología,<br />
-              Filósofa y terapeuta holística.
+              Prof. y Licenciada en Filosofía y Terapeuta Holística.
             </h3>
             <div className="flex flex-col gap-3">
               {BIO.map((para, i) => (

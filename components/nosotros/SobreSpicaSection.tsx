@@ -11,7 +11,6 @@ const DISCIPLINES = [
   "Tarot Terapéutico",
   "Reiki Usui",
   "Barras de Access",
-  "Terapia Floral",
 ];
 
 export default function SobreSpicaSection() {

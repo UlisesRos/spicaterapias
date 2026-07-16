@@ -49,3 +49,34 @@ export type PedidoTema = {
   leido: boolean;
   creado_en: string;
 };
+
+export type CourseStudent = {
+  id: string;
+  nombre: string;
+  email: string;
+  password_hash: string;
+  activo: boolean;
+  curso_id: string;
+  session_token: string | null;
+  last_login: string | null;
+  created_at: string;
+};
+
+export type CourseVideo = {
+  id: string;
+  curso_id: string;
+  titulo: string;
+  descripcion: string | null;
+  orden: number;
+  youtube_id: string;
+  duracion: string | null;
+  created_at: string;
+};
+
+export type CourseContent = {
+  id: string;
+  video_id: string;
+  titulo: string;
+  cuerpo: string;
+  created_at: string;
+};

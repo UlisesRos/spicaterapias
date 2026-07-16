@@ -77,7 +77,7 @@ const CURSOS: Curso[] = [
     title: "Tarot Terapéutico.",
     description:
       "El Tarot como lenguaje simbólico y herramienta de autoconocimiento. 4 módulos grabados, acceso de por vida. Una práctica profunda, ética y alejada de la adivinación.",
-    href: "/formaciones/tarot-terapeutico",
+    href: "/cursos/tarot-terapeutico",
     bg: "#1c1242",
     accent: "#9b85d4",
     onlineOnly: true,

@@ -24,7 +24,7 @@ const CURSOS = [
   { label: "Astrología — Nivel 3", href: "/formaciones/astrologia" },
   { label: "Biodecodificación", href: "/formaciones/biodecodificacion" },
   { label: "Constelaciones Familiares", href: "/formaciones/constelaciones-familiares" },
-  { label: "Tarot Terapéutico", href: "/formaciones/tarot-terapeutico" },
+  { label: "Tarot Terapéutico", href: "/cursos/tarot-terapeutico" },
 ];
 
 /* ── Cortina clip-path ──────────────────────────────────────────── */

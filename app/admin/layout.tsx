@@ -7,6 +7,7 @@ import {
   FileText,
   MessageSquare,
   Lightbulb,
+  BookOpen,
   LogOut,
   Menu,
   X,
@@ -18,6 +19,7 @@ const NAV = [
   { href: "/admin/posts", label: "Posts", icon: FileText },
   { href: "/admin/comentarios", label: "Comentarios", icon: MessageSquare },
   { href: "/admin/pedidos", label: "Pedidos de temas", icon: Lightbulb },
+  { href: "/admin/cursos", label: "Cursos", icon: BookOpen },
 ];
 
 function Sidebar({ onClose }: { onClose?: () => void }) {

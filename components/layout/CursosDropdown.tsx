@@ -33,7 +33,7 @@ const CURSOS = [
   },
   {
     nombre: "Tarot Terapéutico",
-    href: "/formaciones/tarot-terapeutico",
+    href: "/cursos/tarot-terapeutico",
     image: "/images/galeria/curso-tarot-2.png",
   },
 ];

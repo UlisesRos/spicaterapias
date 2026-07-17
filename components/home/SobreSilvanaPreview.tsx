@@ -46,7 +46,7 @@ function VideoCard() {
         muted
         loop
         preload="metadata"
-        src="/videos/silvana.mp4"
+        src="/videos/silvana1.mp4"
         className="absolute inset-0 w-full h-full object-cover"
       />
 

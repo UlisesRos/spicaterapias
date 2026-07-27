@@ -21,14 +21,8 @@ export default function PostNavigation({
         {prev ? (
           <Link
             href={`/blog/${prev.slug}`}
-            className="group flex-1 p-5 border transition-all duration-200"
-            style={{ borderColor: "#e8ddd0", backgroundColor: "#fffef9" }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.borderColor = "#1c1410";
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.borderColor = "#e8ddd0";
-            }}
+            className="group flex-1 p-5 border border-[#e8ddd0] hover:border-[#1c1410] transition-all duration-200"
+            style={{ backgroundColor: "#fffef9" }}
           >
             <p
               className="font-sans uppercase tracking-[0.22em] text-[#9c8878] mb-1"
@@ -47,14 +41,8 @@ export default function PostNavigation({
         {next ? (
           <Link
             href={`/blog/${next.slug}`}
-            className="group flex-1 p-5 border text-right transition-all duration-200"
-            style={{ borderColor: "#e8ddd0", backgroundColor: "#fffef9" }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.borderColor = "#1c1410";
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.borderColor = "#e8ddd0";
-            }}
+            className="group flex-1 p-5 border border-[#e8ddd0] hover:border-[#1c1410] text-right transition-all duration-200"
+            style={{ backgroundColor: "#fffef9" }}
           >
             <p
               className="font-sans uppercase tracking-[0.22em] text-[#9c8878] mb-1"

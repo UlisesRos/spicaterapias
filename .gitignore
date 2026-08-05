@@ -41,3 +41,9 @@ yarn-error.log*
 next-env.d.ts
 
 .vercel
+
+# videos pesados: se suben a Vercel directo desde disco (ver .vercelignore),
+# pero no se versionan en git para no inflar el repo
+/public/videos/*.mp4
+/public/videos/*.mov
+/public/videos/*.webm

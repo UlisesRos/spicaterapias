@@ -76,7 +76,7 @@ export default function Footer() {
             </p>
             <div className="flex items-center gap-4">
               <a
-                href="https://www.instagram.com/spicaterapias"
+                href="https://www.instagram.com/spica_terapias"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Instagram de Spica Terapias"

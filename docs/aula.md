@@ -18,6 +18,19 @@ Alumnos: `/aula` · Administración: `/admin/cursos`.
    | `NEXT_PUBLIC_SITE_URL` | Recomendado: `https://spicaterapias.com.ar`. Se usa para armar los enlaces de invitación. |
    | `RESEND_API_KEY`, `RESEND_FROM_SILVANA` | Opcional. Si están, las invitaciones y la recuperación de contraseña se envían por email. El remitente debe ser de un dominio verificado en Resend. Sin esto, el enlace se comparte por WhatsApp desde el admin. |
 
+## Cursos iniciales
+
+La migración deja tres cursos:
+
+| Curso | Dirección | Estado inicial |
+|---|---|---|
+| Tarot Terapéutico (online grabado, el que ya existía) | `/aula/tarot-terapeutico` | Activo, con sus alumnos y clases de siempre |
+| Tarot Terapéutico · Intensivo de verano | `/aula/tarot-terapeutico-intensivo` | Borrador, sin clases |
+| Constelaciones Familiares · Intensivo de verano | `/aula/constelaciones-familiares` | Borrador, sin clases |
+
+Son cursos independientes: tener acceso a uno no da acceso a los otros. Si más adelante el tarot
+online se deja de usar, se pasa a Borrador o se borra desde Ajustes sin afectar a los intensivos.
+
 ## Flujo de uso
 
 1. **Crear el curso** en `/admin/cursos` → "Nuevo curso". Queda en *Borrador*.

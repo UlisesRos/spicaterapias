@@ -26,13 +26,21 @@ CREATE TABLE IF NOT EXISTS courses (
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 
+-- Cursos iniciales:
+--  · tarot-terapeutico: el curso online grabado que ya existía. Conserva sus
+--    alumnos y sus clases (se migran más abajo).
+--  · Intensivos de verano (presencial y online): arrancan vacíos y en
+--    borrador; las clases se graban y se suben a medida que se dan.
 INSERT INTO courses (slug, titulo, subtitulo, modalidad, estado, orden) VALUES
   ('tarot-terapeutico', 'Tarot Terapéutico',
+   'Formación online grabada, a tu ritmo.',
+   'Online · a tu ritmo', 'activo', 1),
+  ('tarot-terapeutico-intensivo', 'Tarot Terapéutico · Intensivo de verano',
    'El Tarot como lenguaje simbólico para el autoconocimiento.',
-   'Presencial y online', 'activo', 1),
-  ('constelaciones-familiares', 'Constelaciones Familiares',
-   'Intensivo de verano.',
-   'Presencial y online', 'borrador', 2)
+   'Presencial y online', 'borrador', 2),
+  ('constelaciones-familiares', 'Constelaciones Familiares · Intensivo de verano',
+   'El orden del amor en los sistemas familiares.',
+   'Presencial y online', 'borrador', 3)
 ON CONFLICT (slug) DO NOTHING;
 
 -- ── 2. Alumnos (cuentas) ────────────────────────────────────────────────

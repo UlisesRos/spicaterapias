@@ -14,8 +14,9 @@ export async function createSession(): Promise<string> {
 
 export async function verifySession(token: string): Promise<boolean> {
   try {
-    await jwtVerify(token, JWT_SECRET);
-    return true;
+    const { payload } = await jwtVerify(token, JWT_SECRET);
+    // El secreto se comparte con las sesiones de alumnos: exigir el claim de admin.
+    return payload.admin === true;
   } catch {
     return false;
   }

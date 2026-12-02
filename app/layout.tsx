@@ -66,7 +66,8 @@ export default async function RootLayout({
 }>) {
   const headersList = await headers();
   const pathname = headersList.get("x-pathname") ?? "";
-  const isAdmin = pathname.startsWith("/admin");
+  // El admin y el aula tienen su propia interfaz (sin navbar ni footer del sitio)
+  const isAppShell = pathname.startsWith("/admin") || pathname === "/aula" || pathname.startsWith("/aula/");
 
   return (
     <html
@@ -74,7 +75,7 @@ export default async function RootLayout({
       className={`${cormorantGaramond.variable} ${questrial.variable}`}
     >
       <body className="antialiased flex flex-col min-h-screen">
-        {isAdmin ? (
+        {isAppShell ? (
           children
         ) : (
           <>

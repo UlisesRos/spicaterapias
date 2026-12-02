@@ -9,3 +9,11 @@ export const getWaUrl = (nombre: string) =>
   `${WA_BASE}?text=${encodeURIComponent(
     `Hola Silvana, me interesa ${nombre} y quisiera recibir más información.`
   )}`
+
+/** Consulta desde el aula (soporte a alumnos). */
+export const getWaAulaUrl = (contexto?: string) =>
+  `${WA_BASE}?text=${encodeURIComponent(
+    contexto
+      ? `Hola Silvana, te escribo desde el aula (${contexto}).`
+      : "Hola Silvana, te escribo desde el aula de Spica."
+  )}`

@@ -4,10 +4,12 @@ import { jwtVerify } from "jose";
 
 const JWT_SECRET = new TextEncoder().encode(process.env.JWT_SECRET!);
 const COOKIE_NAME = "spica_admin_session";
-// Mismo valor que STUDENT_COOKIE en lib/courseAuth.ts — se define aquí para
+// Mismo valor que STUDENT_COOKIE en lib/aula/auth.ts. Se define acá para
 // no arrastrar bcrypt/supabase al bundle del proxy.
 const STUDENT_COOKIE = "spica_student_session";
-const ACCESO_URL = "/cursos/tarot-terapeutico/acceso";
+const INGRESO_URL = "/aula/ingresar";
+// Rutas del aula que no requieren sesión (ingreso, invitación, recuperación).
+const AULA_PUBLICAS = ["/aula/ingresar", "/aula/activar", "/aula/recuperar", "/aula/restablecer"];
 
 function withPathnameHeader(request: NextRequest): NextResponse {
   const requestHeaders = new Headers(request.headers);
@@ -18,21 +20,26 @@ function withPathnameHeader(request: NextRequest): NextResponse {
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  // ── Aula del curso: requiere sesión de alumno ──
-  // Chequeo optimista de la firma del JWT. La validación completa contra la DB
-  // (sesión única) la hacen las API routes al pedir los videos/contenido.
-  if (pathname.startsWith("/cursos/tarot-terapeutico/aula")) {
-    const token = request.cookies.get(STUDENT_COOKIE)?.value;
-
-    if (!token) {
-      return NextResponse.redirect(new URL(ACCESO_URL, request.url));
+  // ── Aula (plataforma de cursos) ──
+  // Chequeo optimista de la firma del JWT. La validación completa contra la
+  // base (sesión única, inscripción) la hacen las páginas y las API routes.
+  if (pathname === "/aula" || pathname.startsWith("/aula/")) {
+    if (AULA_PUBLICAS.some((p) => pathname === p || pathname.startsWith(`${p}/`))) {
+      return withPathnameHeader(request);
     }
 
+    const token = request.cookies.get(STUDENT_COOKIE)?.value;
+    const loginUrl = new URL(INGRESO_URL, request.url);
+    if (pathname !== "/aula") loginUrl.searchParams.set("next", pathname);
+
+    if (!token) return NextResponse.redirect(loginUrl);
+
     try {
-      await jwtVerify(token, JWT_SECRET);
-      return NextResponse.next();
+      const { payload } = await jwtVerify(token, JWT_SECRET);
+      if (typeof payload.studentId !== "string") throw new Error("no student");
+      return withPathnameHeader(request);
     } catch {
-      const response = NextResponse.redirect(new URL(ACCESO_URL, request.url));
+      const response = NextResponse.redirect(loginUrl);
       response.cookies.delete(STUDENT_COOKIE);
       return response;
     }
@@ -50,7 +57,9 @@ export async function proxy(request: NextRequest) {
   }
 
   try {
-    await jwtVerify(token, JWT_SECRET);
+    const { payload } = await jwtVerify(token, JWT_SECRET);
+    // Una cookie de alumno firmada con el mismo secreto no habilita el admin.
+    if (payload.admin !== true) throw new Error("no admin");
     return withPathnameHeader(request);
   } catch {
     const response = NextResponse.redirect(new URL("/admin/login", request.url));
@@ -62,7 +71,7 @@ export async function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     "/admin/:path*",
-    "/cursos/tarot-terapeutico/aula",
-    "/cursos/tarot-terapeutico/aula/:path*",
+    "/aula",
+    "/aula/:path*",
   ],
 };

@@ -82,7 +82,7 @@ const FAQS = [
   },
   {
     q: "¿Cómo accedo después de pagar?",
-    a: "Tras confirmar tu pago por WhatsApp, Silvana habilita tu cuenta manualmente y te envía tu email y contraseña para ingresar al aula desde “Ya tengo acceso”.",
+    a: "Tras confirmar tu pago por WhatsApp, Silvana te habilita el acceso y te envía un enlace personal para crear tu contraseña. Desde ahí entrás al aula cuando quieras, con todas las clases grabadas y su material.",
   },
 ];
 
@@ -190,7 +190,7 @@ function HeroSection() {
             Pedir más información
           </a>
           <Link
-            href="/cursos/tarot-terapeutico/acceso"
+            href="/aula/ingresar"
             className="group inline-flex items-center gap-2 font-sans font-medium text-sm text-white/70 hover:text-white transition-colors duration-200"
           >
             <LogIn className="w-4 h-4" aria-hidden="true" />
@@ -498,7 +498,7 @@ function InscripcionSection() {
     {
       n: 3,
       titulo: "Recibí tu acceso",
-      texto: "Confirmado el pago, habilitamos tu cuenta y te enviamos tu email y contraseña para entrar al aula.",
+      texto: "Confirmado el pago, te enviamos un enlace personal para crear tu contraseña y entrar al aula.",
     },
   ];
 
@@ -595,7 +595,7 @@ function InscripcionSection() {
         {/* Ya tengo acceso */}
         <motion.div {...fadeUp(0.2)} className="text-center mt-12">
           <Link
-            href="/cursos/tarot-terapeutico/acceso"
+            href="/aula/ingresar"
             className="group inline-flex items-center gap-2 font-sans text-sm text-white/60 hover:text-white transition-colors duration-200"
           >
             <LogIn className="w-4 h-4" aria-hidden="true" />

@@ -68,7 +68,7 @@ function SplittingText({
               delay: baseDelay + i * 0.026,
             }}
           >
-            {char === " " ? " " : char}
+            {char === " " ? "\u00a0" : char}
           </motion.span>
         </span>
       ))}
@@ -290,6 +290,15 @@ export default function MobileMenu({ onClose }: Props) {
               className="flex justify-center py-4 font-serif text-4xl uppercase tracking-wide text-spica-text-primary hover:text-spica-red transition-colors duration-200"
             >
               <SplittingText text="Contacto" baseDelay={0.52} />
+            </Link>
+
+            {/* Aula virtual */}
+            <Link
+              href="/aula"
+              onClick={onClose}
+              className="flex justify-center py-4 font-serif text-4xl uppercase tracking-wide text-spica-text-primary hover:text-spica-red transition-colors duration-200"
+            >
+              <SplittingText text="Aula virtual" baseDelay={0.56} />
             </Link>
           </div>
 

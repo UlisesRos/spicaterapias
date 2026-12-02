@@ -44,11 +44,18 @@ const DUST = dust(46);
 export default function Constellation({
   className = "",
   label = false,
+  drawOnView = false,
 }: {
   className?: string;
   label?: boolean;
+  /** Trazar las líneas al entrar en pantalla (para secciones bajo el pliegue). */
+  drawOnView?: boolean;
 }) {
   const reduce = useReducedMotion();
+  const play = (target: Record<string, number>) =>
+    drawOnView
+      ? { whileInView: target, viewport: { once: true, margin: "-80px" } }
+      : { animate: target };
 
   return (
     <svg
@@ -96,7 +103,7 @@ export default function Constellation({
           strokeWidth={0.8}
           strokeLinecap="round"
           initial={{ pathLength: 0, opacity: 0 }}
-          animate={{ pathLength: 1, opacity: 1 }}
+          {...play({ pathLength: 1, opacity: 1 })}
           transition={reduce ? { duration: 0 } : { duration: 1.1, delay: 0.35 + i * 0.14, ease: [0.23, 1, 0.32, 1] }}
         />
       ))}
@@ -111,7 +118,7 @@ export default function Constellation({
           r={s.r}
           fill={i === 0 ? "#fff3e6" : "var(--color-spica-star)"}
           initial={{ opacity: 0, scale: 0.6 }}
-          animate={{ opacity: i === 0 ? 1 : 0.85, scale: 1 }}
+          {...play({ opacity: i === 0 ? 1 : 0.85, scale: 1 })}
           transition={reduce ? { duration: 0 } : { duration: 0.8, delay: 0.15 + i * 0.08, ease: [0.23, 1, 0.32, 1] }}
           style={{ transformOrigin: `${s.x}px ${s.y}px` }}
         />

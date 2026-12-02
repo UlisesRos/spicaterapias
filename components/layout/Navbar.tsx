@@ -220,7 +220,15 @@ export default function Navbar() {
             </div>
 
             {/* Columna 3: CTA */}
-            <div className="flex items-center justify-end">
+            <div className="flex items-center justify-end gap-3">
+              <Link
+                href="/aula"
+                onClick={() => setActiveMenu(null)}
+                className="group hidden xl:inline-flex items-center gap-2 bg-spica-bg-card border border-spica-border shadow-[0_2px_12px_rgba(0,0,0,0.08)] rounded-lg px-4 py-2.5 font-sans text-sm font-medium text-spica-text-secondary hover:text-spica-text-primary transition-colors duration-200 whitespace-nowrap overflow-hidden"
+              >
+                <span className="h-1.5 w-1.5 rounded-full bg-spica-red" aria-hidden="true" />
+                <RollingText text="Aula virtual" />
+              </Link>
               <a
                 href={WHATSAPP_URL}
                 target="_blank"

@@ -36,6 +36,7 @@ const PAGES = [
   { label: "Nosotros", href: "/nosotros" },
   { label: "Blog", href: "/blog" },
   { label: "Contacto", href: "/contacto" },
+  { label: "Aula virtual", href: "/aula" },
 ];
 
 const TERAPIAS = [

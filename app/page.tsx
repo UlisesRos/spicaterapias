@@ -4,6 +4,7 @@ import ProofStrip from "@/components/home/ProofStrip";
 import SobreSilvanaPreview from "@/components/home/SobreSilvanaPreview";
 import TerapiasImageSection from "@/components/home/TerapiasImageSection";
 import CursosSection from "@/components/home/CursosSection";
+import AulaVirtualSection from "@/components/home/AulaVirtualSection";
 import GaleriaCarrusel from "@/components/home/GaleriaCarrusel";
 import TestimoniosSection from "@/components/home/TestimoniosSection";
 import CtaFinal from "@/components/home/CtaFinal";
@@ -39,6 +40,7 @@ export default function HomePage() {
       <SobreSilvanaPreview />
       <TerapiasImageSection />
       <CursosSection />
+      <AulaVirtualSection />
       <GaleriaCarrusel />
       <TestimoniosSection />
       <CtaFinal />

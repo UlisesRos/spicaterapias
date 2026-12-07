@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { Resend } from "resend"
+import { FROM_SITIO } from "@/lib/email"
 import { z } from "zod"
 
 const contactSchema = z.object({
@@ -105,8 +106,6 @@ function buildUserEmail(d: ContactData): string {
 </html>`
 }
 
-const FROM_SENDER = process.env.RESEND_FROM ?? "Spica Terapias <onboarding@resend.dev>"
-const FROM_SILVANA = process.env.RESEND_FROM_SILVANA ?? "Silvana — Spica Terapias <onboarding@resend.dev>"
 
 export async function POST(req: NextRequest) {
   try {
@@ -116,7 +115,7 @@ export async function POST(req: NextRequest) {
     const resend = new Resend(process.env.RESEND_API_KEY)
 
     const { error } = await resend.emails.send({
-      from: FROM_SENDER,
+      from: FROM_SITIO,
       to: "spica.terapiascomplementarias@gmail.com",
       replyTo: data.email,
       subject: `Nueva consulta desde Spica Terapias — ${data.nombre}`,

@@ -1,6 +1,5 @@
 import { Resend } from "resend";
-
-const FROM = process.env.RESEND_FROM_SILVANA ?? process.env.RESEND_FROM ?? "Spica Terapias <onboarding@resend.dev>";
+import { FROM_AULA as FROM } from "@/lib/email";
 
 function escapeHtml(s: string) {
   return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);

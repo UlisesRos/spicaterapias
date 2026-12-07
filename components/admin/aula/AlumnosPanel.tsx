@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
+  CalendarClock,
   Check,
   Copy,
   Link2,
@@ -19,10 +20,12 @@ import {
   MessageCircle,
 } from "lucide-react";
 import { Field, btnPrimary, btnSecondary, inputCls } from "./ui";
+import { formatHorario, type Horario } from "@/lib/aula/horarios";
 
 type Alumno = {
   enrollmentId: string;
   accesoActivo: boolean;
+  scheduleId: string | null;
   inscriptoEl: string;
   id: string;
   nombre: string;
@@ -62,10 +65,21 @@ function relativo(iso: string | null) {
   return new Date(iso).toLocaleDateString("es-AR", { day: "numeric", month: "short", year: "numeric" });
 }
 
-export default function AlumnosPanel({ cursoId, cursoTitulo }: { cursoId: string; cursoTitulo: string }) {
+const SIN_HORARIO = "sin-horario";
+
+export default function AlumnosPanel({
+  cursoId,
+  cursoTitulo,
+  horarios,
+}: {
+  cursoId: string;
+  cursoTitulo: string;
+  horarios: Horario[];
+}) {
   const [alumnos, setAlumnos] = useState<Alumno[]>([]);
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState("");
+  const [filtroHorario, setFiltroHorario] = useState<string | null>(null);
   const [enlace, setEnlace] = useState<Enlace | null>(null);
 
   const [version, setVersion] = useState(0);
@@ -86,11 +100,22 @@ export default function AlumnosPanel({ cursoId, cursoTitulo }: { cursoId: string
     };
   }, [cursoId, version]);
 
+  const idsHorarios = useMemo(() => new Set(horarios.map((h) => h.id)), [horarios]);
+  const horarioDe = (a: Alumno) => (a.scheduleId && idsHorarios.has(a.scheduleId) ? a.scheduleId : SIN_HORARIO);
+
   const filtrados = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return alumnos;
-    return alumnos.filter((a) => a.nombre.toLowerCase().includes(q) || a.email.toLowerCase().includes(q));
-  }, [alumnos, query]);
+    return alumnos.filter((a) => {
+      if (filtroHorario) {
+        const h = a.scheduleId && idsHorarios.has(a.scheduleId) ? a.scheduleId : SIN_HORARIO;
+        if (h !== filtroHorario) return false;
+      }
+      return !q || a.nombre.toLowerCase().includes(q) || a.email.toLowerCase().includes(q);
+    });
+  }, [alumnos, query, filtroHorario, idsHorarios]);
+
+  const porHorario = (id: string) => alumnos.filter((a) => horarioDe(a) === id).length;
+  const sinHorario = porHorario(SIN_HORARIO);
 
   const pendientes = alumnos.filter((a) => !a.cuentaCreada).length;
 
@@ -98,6 +123,8 @@ export default function AlumnosPanel({ cursoId, cursoTitulo }: { cursoId: string
     <div>
       <DarAcceso
         cursoId={cursoId}
+        horarios={horarios}
+        cupos={Object.fromEntries(horarios.map((h) => [h.id, porHorario(h.id)]))}
         onDone={(e) => {
           setEnlace(e);
           load();
@@ -107,6 +134,24 @@ export default function AlumnosPanel({ cursoId, cursoTitulo }: { cursoId: string
       <AnimatePresence>
         {enlace && <EnlaceResultado enlace={enlace} cursoTitulo={cursoTitulo} onClose={() => setEnlace(null)} />}
       </AnimatePresence>
+
+      {horarios.length > 0 && alumnos.length > 0 && (
+        <div className="mt-8 -mb-4 flex flex-wrap gap-1.5" role="group" aria-label="Filtrar por horario">
+          <FiltroPill activo={filtroHorario === null} onClick={() => setFiltroHorario(null)} n={alumnos.length}>
+            Todos
+          </FiltroPill>
+          {horarios.map((h) => (
+            <FiltroPill key={h.id} activo={filtroHorario === h.id} onClick={() => setFiltroHorario(h.id)} n={porHorario(h.id)}>
+              {formatHorario(h)}
+            </FiltroPill>
+          ))}
+          {sinHorario > 0 && (
+            <FiltroPill activo={filtroHorario === SIN_HORARIO} onClick={() => setFiltroHorario(SIN_HORARIO)} n={sinHorario}>
+              Sin horario
+            </FiltroPill>
+          )}
+        </div>
+      )}
 
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mt-8 mb-3">
         <p className="text-sm text-gray-500">
@@ -143,6 +188,8 @@ export default function AlumnosPanel({ cursoId, cursoTitulo }: { cursoId: string
               key={a.enrollmentId}
               alumno={a}
               cursoId={cursoId}
+              horarios={horarios}
+              horarioActual={horarios.find((h) => h.id === a.scheduleId) ?? null}
               onChange={(patch) => setAlumnos((p) => p.map((x) => (x.enrollmentId === a.enrollmentId ? { ...x, ...patch } : x)))}
               onRemoved={() => setAlumnos((p) => p.filter((x) => x.enrollmentId !== a.enrollmentId))}
               onEnlace={setEnlace}
@@ -162,9 +209,20 @@ export default function AlumnosPanel({ cursoId, cursoTitulo }: { cursoId: string
 
 /* ─── Dar acceso ──────────────────────────────────────────────── */
 
-function DarAcceso({ cursoId, onDone }: { cursoId: string; onDone: (e: Enlace) => void }) {
+function DarAcceso({
+  cursoId,
+  horarios,
+  cupos,
+  onDone,
+}: {
+  cursoId: string;
+  horarios: Horario[];
+  cupos: Record<string, number>;
+  onDone: (e: Enlace) => void;
+}) {
   const [nombre, setNombre] = useState("");
   const [email, setEmail] = useState("");
+  const [horario, setHorario] = useState<string>(horarios.length === 1 ? horarios[0].id : "");
   const [enviarEmail, setEnviarEmail] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -172,18 +230,20 @@ function DarAcceso({ cursoId, onDone }: { cursoId: string; onDone: (e: Enlace) =
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) return setError("Ingresá un email válido.");
+    if (horarios.length > 0 && !horario) return setError("Elegí el día y horario al que va a asistir.");
     setSaving(true);
     setError("");
     const res = await fetch(`/api/admin/cursos/${cursoId}/alumnos`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ nombre, email, enviarEmail }),
+      body: JSON.stringify({ nombre, email, enviarEmail, scheduleId: horario && horario !== SIN_HORARIO ? horario : null }),
     });
     const d = await res.json().catch(() => ({}));
     setSaving(false);
     if (!res.ok) return setError(d.error ?? "No se pudo dar acceso.");
     setNombre("");
     setEmail("");
+    if (horarios.length !== 1) setHorario("");
     onDone({ ...d, tipo: "invitacion" });
   }
 
@@ -205,7 +265,47 @@ function DarAcceso({ cursoId, onDone }: { cursoId: string; onDone: (e: Enlace) =
           <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} className={inputCls} />
         </Field>
       </div>
-      <label className="mt-3 inline-flex items-center gap-2 text-sm text-gray-600 cursor-pointer">
+      {horarios.length > 0 && (
+        <fieldset className="mt-4">
+          <legend className="block text-xs font-medium text-gray-500 mb-1.5">Día y horario</legend>
+          <div className="flex flex-wrap gap-2">
+            {[...horarios.map((h) => ({ id: h.id, label: formatHorario(h), n: cupos[h.id] ?? 0 })), { id: SIN_HORARIO, label: "Sin horario", n: null }].map(
+              (op) => {
+                const sel = horario === op.id;
+                return (
+                  <label
+                    key={op.id}
+                    className={`relative inline-flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm transition-[border-color,background-color,color,transform] duration-150 active:scale-[0.98] has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-gray-900 ${
+                      sel
+                        ? "border-gray-900 bg-gray-900 text-white"
+                        : op.id === SIN_HORARIO
+                        ? "border-dashed border-gray-300 text-gray-500 hover:border-gray-400"
+                        : "border-gray-300 text-gray-700 hover:border-gray-400"
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name={`horario-${cursoId}`}
+                      value={op.id}
+                      checked={sel}
+                      onChange={() => setHorario(op.id)}
+                      className="sr-only"
+                    />
+                    {op.id !== SIN_HORARIO && <CalendarClock size={14} className={sel ? "text-white/70" : "text-gray-400"} />}
+                    <span className="tabular-nums">{op.label}</span>
+                    {op.n !== null && (
+                      <span className={`text-xs tabular-nums ${sel ? "text-white/60" : "text-gray-400"}`}>
+                        {op.n} {op.n === 1 ? "alumno" : "alumnos"}
+                      </span>
+                    )}
+                  </label>
+                );
+              }
+            )}
+          </div>
+        </fieldset>
+      )}
+      <label className="mt-4 inline-flex items-center gap-2 text-sm text-gray-600 cursor-pointer">
         <input
           type="checkbox"
           checked={enviarEmail}
@@ -307,12 +407,16 @@ function EnlaceResultado({ enlace, cursoTitulo, onClose }: { enlace: Enlace; cur
 function AlumnoRow({
   alumno: a,
   cursoId,
+  horarios,
+  horarioActual,
   onChange,
   onRemoved,
   onEnlace,
 }: {
   alumno: Alumno;
   cursoId: string;
+  horarios: Horario[];
+  horarioActual: Horario | null;
   onChange: (p: Partial<Alumno>) => void;
   onRemoved: () => void;
   onEnlace: (e: Enlace) => void;
@@ -370,6 +474,16 @@ function AlumnoRow({
       onChange({ accesoActivo: !a.accesoActivo });
     });
 
+  const cambiarHorario = (scheduleId: string | null) =>
+    run(async () => {
+      const res = await fetch(`/api/admin/inscripciones/${a.enrollmentId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ scheduleId }),
+      });
+      if (res.ok) onChange({ scheduleId });
+    });
+
   const quitar = () => {
     if (!window.confirm(`¿Quitar a ${a.nombre} de este curso? Su cuenta se conserva para otros cursos.`)) return;
     run(async () => {
@@ -404,6 +518,16 @@ function AlumnoRow({
           <span className={`text-[11px] px-1.5 py-0.5 rounded-full ${estado.cls}`}>{estado.label}</span>
         </div>
         <span className="block text-[13px] text-gray-400 truncate">{a.email}</span>
+        {horarios.length > 0 && (
+          <span
+            className={`mt-1 inline-flex items-center gap-1 text-[12px] tabular-nums ${
+              horarioActual ? "text-gray-600" : "text-amber-700"
+            }`}
+          >
+            <CalendarClock size={12} className={horarioActual ? "text-gray-400" : "text-amber-500"} />
+            {horarioActual ? formatHorario(horarioActual) : "Sin horario asignado"}
+          </span>
+        )}
       </div>
 
       <div className="hidden sm:block">
@@ -449,6 +573,21 @@ function AlumnoRow({
               className="absolute right-0 top-full mt-1 z-20 w-60 bg-white border border-gray-200 rounded-xl shadow-lg py-1.5"
               role="menu"
             >
+              {horarios.filter((h) => h.id !== horarioActual?.id).length > 0 && (
+                <>
+                  <p className="px-3.5 pt-1 pb-1 text-[11px] font-medium uppercase tracking-wide text-gray-400">
+                    {horarioActual ? "Cambiar horario" : "Asignar horario"}
+                  </p>
+                  {horarios
+                    .filter((h) => h.id !== horarioActual?.id)
+                    .map((h) => (
+                      <MenuItem key={h.id} icon={<CalendarClock size={14} />} onClick={() => cambiarHorario(h.id)}>
+                        <span className="tabular-nums">{formatHorario(h)}</span>
+                      </MenuItem>
+                    ))}
+                  <div className="my-1.5 border-t border-gray-100" />
+                </>
+              )}
               <MenuItem icon={<Link2 size={14} />} onClick={generarEnlace}>
                 {a.cuentaCreada ? "Enlace para nueva contraseña" : "Reenviar invitación"}
               </MenuItem>
@@ -496,6 +635,32 @@ function MenuItem({
     >
       <span className={danger ? "text-red-500" : "text-gray-400"}>{icon}</span>
       {children}
+    </button>
+  );
+}
+
+function FiltroPill({
+  activo,
+  onClick,
+  n,
+  children,
+}: {
+  activo: boolean;
+  onClick: () => void;
+  n: number;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={activo}
+      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium tabular-nums transition-[background-color,color,transform] duration-150 active:scale-[0.97] ${
+        activo ? "bg-gray-900 text-white" : "bg-white border border-gray-200 text-gray-600 hover:border-gray-300 hover:text-gray-900"
+      }`}
+    >
+      {children}
+      <span className={activo ? "text-white/60" : "text-gray-400"}>{n}</span>
     </button>
   );
 }

@@ -3,8 +3,10 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
-import { Plus, Loader2, ArrowRight, Users, PlayCircle, X } from "lucide-react";
+import { Plus, Loader2, ArrowRight, Users, PlayCircle, X, CalendarClock } from "lucide-react";
 import { EstadoBadge, Field, btnPrimary, btnSecondary, inputCls, type Estado } from "@/components/admin/aula/ui";
+import HorariosEditor, { fromDrafts, type HorarioDraft } from "@/components/admin/aula/HorariosEditor";
+import { formatHorario, type Horario } from "@/lib/aula/horarios";
 
 type CursoAdmin = {
   id: string;
@@ -17,6 +19,7 @@ type CursoAdmin = {
   clases: number;
   clasesConVideo: number;
   alumnos: number;
+  horarios: Horario[];
 };
 
 export default function AdminCursosPage() {
@@ -94,6 +97,19 @@ export default function AdminCursosPage() {
                 <EstadoBadge estado={c.estado} />
               </div>
               {c.modalidad && <p className="text-sm text-gray-400 mt-1">{c.modalidad}</p>}
+              {c.horarios?.length > 0 && (
+                <ul className="mt-3 flex flex-wrap gap-1.5">
+                  {c.horarios.map((h) => (
+                    <li
+                      key={h.id}
+                      className="inline-flex items-center gap-1.5 rounded-md bg-gray-50 px-2 py-1 text-xs text-gray-600 tabular-nums"
+                    >
+                      <CalendarClock size={12} className="text-gray-400" />
+                      {formatHorario(h)}
+                    </li>
+                  ))}
+                </ul>
+              )}
               <div className="mt-5 flex flex-wrap gap-x-5 gap-y-1 text-sm text-gray-500">
                 <span className="inline-flex items-center gap-1.5">
                   <PlayCircle size={14} className="text-gray-400" />
@@ -121,6 +137,7 @@ function NuevoCurso({ onCancel, onCreated }: { onCancel: () => void; onCreated: 
   const [titulo, setTitulo] = useState("");
   const [modalidad, setModalidad] = useState("Presencial y online");
   const [fecha, setFecha] = useState("");
+  const [horarios, setHorarios] = useState<HorarioDraft[]>([]);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
@@ -132,7 +149,7 @@ function NuevoCurso({ onCancel, onCreated }: { onCancel: () => void; onCreated: 
     const res = await fetch("/api/admin/cursos", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ titulo, modalidad, fecha_inicio: fecha }),
+      body: JSON.stringify({ titulo, modalidad, fecha_inicio: fecha, horarios: fromDrafts(horarios) }),
     });
     const data = await res.json().catch(() => ({}));
     setSaving(false);
@@ -159,7 +176,15 @@ function NuevoCurso({ onCancel, onCreated }: { onCancel: () => void; onCreated: 
           <input type="date" value={fecha} onChange={(e) => setFecha(e.target.value)} className={inputCls} />
         </Field>
       </div>
-      <p className="mt-3 text-[11px] text-gray-400">
+      <div className="mt-5">
+        <Field
+          label="Días y horarios"
+          hint="Una opción por cada día y horario en que se da el curso. Al dar acceso, elegís a cuál va cada alumno."
+        >
+          <HorariosEditor value={horarios} onChange={setHorarios} />
+        </Field>
+      </div>
+      <p className="mt-4 text-[11px] text-gray-400">
         El curso se crea como borrador: los alumnos no lo ven hasta que lo pases a Activo.
       </p>
       {error && <p className="text-sm text-red-600 bg-red-50 px-3 py-2 rounded-lg mt-3">{error}</p>}

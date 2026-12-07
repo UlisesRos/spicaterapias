@@ -13,7 +13,8 @@ import {
   CalendarDays,
 } from "lucide-react";
 import Constellation from "./Constellation";
-import type { Course, LessonSummary } from "@/lib/aula/types";
+import type { EnrolledCourse, LessonSummary } from "@/lib/aula/types";
+import ProximaClaseCard from "./ProximaClaseCard";
 import { esProxima, formatFecha, pad2 } from "@/lib/aula/format";
 import { getWaAulaUrl } from "@/lib/whatsapp";
 
@@ -24,7 +25,7 @@ export function nextLesson(clases: LessonSummary[]) {
   return disponibles.find((c) => !c.completada) ?? null;
 }
 
-export default function CourseView({ curso, clases }: { curso: Course; clases: LessonSummary[] }) {
+export default function CourseView({ curso, clases }: { curso: EnrolledCourse; clases: LessonSummary[] }) {
   const reduce = useReducedMotion();
   const completadas = clases.filter((c) => c.completada).length;
   const disponibles = clases.filter((c) => c.tieneVideo || c.tieneMaterial);
@@ -97,6 +98,14 @@ export default function CourseView({ curso, clases }: { curso: Course; clases: L
               </span>
             )}
           </div>
+
+          {curso.horario && (
+            <ProximaClaseCard
+              horario={curso.horario}
+              className="aula-rise mt-7"
+              style={{ "--rise-delay": "190ms" } as React.CSSProperties}
+            />
+          )}
 
           {/* Progreso */}
           <div

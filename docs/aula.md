@@ -9,6 +9,9 @@ Alumnos: `/aula` · Administración: `/admin/cursos`.
    `supabase/migrations/20261202_plataforma_cursos.sql`. Es segura de correr más de una vez y
    conserva los alumnos y clases del curso de tarot que ya existían. Crea además el bucket
    privado `course-materials` para los PDFs.
+
+   Después ejecutá `supabase/migrations/20261207_horarios_cursos.sql`: agrega los días y
+   horarios de cursada (y carga los de los intensivos de Tarot y Constelaciones).
 2. **Variables de entorno** (Vercel → Settings → Environment Variables):
 
    | Variable | Para qué |
@@ -70,3 +73,13 @@ online se deja de usar, se pasa a Borrador o se borra desde Ajustes sin afectar 
 - `app/api/admin/{cursos,clases,inscripciones,alumnos}`: gestión.
 - `components/aula/`: interfaz del alumno. `components/admin/aula/`: interfaz del admin.
 - Las URLs viejas (`/cursos/tarot-terapeutico/acceso` y `/aula`) redirigen a las nuevas.
+
+## Días y horarios
+
+- Cada curso puede tener varias opciones de día y horario semanal (Ajustes → Días y horarios,
+  o al crearlo).
+- Al dar acceso, se elige a qué horario va el alumno. Se puede cambiar después desde el menú
+  de su fila, y la lista se puede filtrar por horario.
+- El alumno ve en su aula su horario y la fecha de su próxima clase en vivo (hora de
+  Argentina). Si el curso tiene fecha de inicio, la primera clase no se muestra antes de esa
+  fecha; si el curso está Finalizado, no se muestra próxima clase.

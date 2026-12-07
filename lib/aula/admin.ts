@@ -1,6 +1,7 @@
 import slugify from "slugify";
 import { supabaseAdmin } from "@/lib/supabase";
 import { parseVideoInput } from "./video";
+import { hhmm, ordenarHorarios, type Horario, type HorarioInput } from "./horarios";
 
 export const COURSE_COLS =
   "id, slug, titulo, subtitulo, descripcion, modalidad, fecha_inicio, estado, orden, created_at";
@@ -146,4 +147,59 @@ export function describeDevice(ua: string | null): string | null {
     ? "Safari"
     : "Navegador";
   return `${browser} · ${os}`;
+}
+
+/* ─── Horarios ────────────────────────────────────────────────── */
+
+export const SCHEDULE_COLS = "id, dia, hora_inicio, hora_fin";
+
+export async function getHorarios(courseId: string): Promise<Horario[]> {
+  const { data } = await supabaseAdmin
+    .from("course_schedules")
+    .select(SCHEDULE_COLS)
+    .eq("course_id", courseId)
+    .order("dia")
+    .order("hora_inicio");
+  return (data ?? []).map((h) => ({ ...h, hora_inicio: hhmm(h.hora_inicio), hora_fin: hhmm(h.hora_fin) }));
+}
+
+/**
+ * Deja los horarios del curso exactamente como `lista`: actualiza los que
+ * traen id, crea los nuevos y borra los que ya no están (sus alumnos quedan
+ * sin horario asignado).
+ */
+export async function syncHorarios(courseId: string, lista: HorarioInput[]): Promise<Horario[]> {
+  const actuales = await getHorarios(courseId);
+  const idsActuales = new Set(actuales.map((h) => h.id));
+  const ordenados = ordenarHorarios(lista);
+
+  const conservar = new Set(ordenados.filter((h) => h.id && idsActuales.has(h.id)).map((h) => h.id!));
+  const borrar = actuales.filter((h) => !conservar.has(h.id)).map((h) => h.id);
+  if (borrar.length) {
+    const { error } = await supabaseAdmin.from("course_schedules").delete().in("id", borrar);
+    if (error) throw new Error(error.message);
+  }
+
+  for (const [orden, h] of ordenados.entries()) {
+    const fila = { dia: h.dia, hora_inicio: h.hora_inicio, hora_fin: h.hora_fin, orden };
+    const { error } =
+      h.id && conservar.has(h.id)
+        ? await supabaseAdmin.from("course_schedules").update(fila).eq("id", h.id).eq("course_id", courseId)
+        : await supabaseAdmin.from("course_schedules").insert({ ...fila, course_id: courseId });
+    if (error) throw new Error(error.message);
+  }
+
+  return getHorarios(courseId);
+}
+
+/** true si el horario pertenece al curso. */
+export async function horarioDelCurso(scheduleId: string, courseId: string) {
+  if (!/^[0-9a-f-]{36}$/i.test(scheduleId)) return false;
+  const { data } = await supabaseAdmin
+    .from("course_schedules")
+    .select("id")
+    .eq("id", scheduleId)
+    .eq("course_id", courseId)
+    .maybeSingle();
+  return !!data;
 }

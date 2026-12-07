@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowRight, Play, MessageCircle } from "lucide-react";
 import Constellation from "./Constellation";
 import ProgressRing from "./ProgressRing";
+import ProximaClaseCard from "./ProximaClaseCard";
 import type { StudentCourse } from "@/lib/aula/types";
 import { getWaAulaUrl } from "@/lib/whatsapp";
 
@@ -21,6 +22,10 @@ export default function CoursesHome({
     .filter((c) => c.ultimaClase)
     .sort((a, b) => (b.ultimaVista ?? "").localeCompare(a.ultimaVista ?? ""))[0];
   const primero = cursos.find((c) => c.totalClases > 0);
+  // El encuentro en vivo más cercano entre todos sus cursos
+  const enVivo = cursos
+    .filter((c) => c.horario?.proxima)
+    .sort((a, b) => a.horario!.proxima!.inicio.localeCompare(b.horario!.proxima!.inicio))[0];
 
   return (
     <main className="pb-24">
@@ -47,6 +52,14 @@ export default function CoursesHome({
           >
             Tus cursos y todas sus clases grabadas, para verlas a tu ritmo y volver cuando lo necesites.
           </p>
+          {enVivo && (
+            <ProximaClaseCard
+              horario={enVivo.horario!}
+              curso={cursos.length > 1 ? enVivo.titulo : undefined}
+              className="aula-rise mt-8"
+              style={{ "--rise-delay": "200ms" } as React.CSSProperties}
+            />
+          )}
         </div>
       </section>
 
@@ -148,6 +161,12 @@ function CourseRow({ curso }: { curso: StudentCourse }) {
           <span>
             {curso.totalClases} {curso.totalClases === 1 ? "clase" : "clases"}
           </span>
+          {curso.horario && (
+            <>
+              <span aria-hidden="true">·</span>
+              <span className="tabular-nums">{curso.horario.texto}</span>
+            </>
+          )}
           {curso.estado === "finalizado" && (
             <span className="rounded-full bg-spica-bg-section px-2 py-0.5 text-[11px] text-spica-text-secondary">
               Curso finalizado

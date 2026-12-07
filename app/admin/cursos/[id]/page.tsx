@@ -151,7 +151,7 @@ export default function AdminCursoPage() {
       </div>
 
       {tab === "clases" && <ClasesPanel cursoId={curso.id} />}
-      {tab === "alumnos" && <AlumnosPanel cursoId={curso.id} cursoTitulo={curso.titulo} />}
+      {tab === "alumnos" && <AlumnosPanel cursoId={curso.id} cursoTitulo={curso.titulo} horarios={curso.horarios ?? []} />}
       {tab === "ajustes" && (
         <AjustesPanel curso={curso} onSaved={setCurso} onDeleted={() => router.replace("/admin/cursos")} />
       )}

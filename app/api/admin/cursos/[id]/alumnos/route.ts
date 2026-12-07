@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAuth } from "@/lib/apiAuth";
 import { supabaseAdmin } from "@/lib/supabase";
-import { describeDevice } from "@/lib/aula/admin";
+import { describeDevice, horarioDelCurso } from "@/lib/aula/admin";
 import { createToken, siteOrigin } from "@/lib/aula/auth";
 import { sendInvitacion } from "@/lib/aula/mail";
 
@@ -17,7 +17,7 @@ export async function GET(_req: NextRequest, { params }: Ctx) {
     supabaseAdmin
       .from("course_enrollments")
       .select(
-        "id, activo, created_at, course_students(id, nombre, email, activo, password_hash, last_login, last_seen_at, login_count, last_user_agent, session_token)"
+        "id, activo, created_at, schedule_id, course_students(id, nombre, email, activo, password_hash, last_login, last_seen_at, login_count, last_user_agent, session_token)"
       )
       .eq("course_id", id)
       .order("created_at", { ascending: false }),
@@ -60,6 +60,7 @@ export async function GET(_req: NextRequest, { params }: Ctx) {
       {
         enrollmentId: e.id,
         accesoActivo: e.activo,
+        scheduleId: e.schedule_id as string | null,
         inscriptoEl: e.created_at,
         id: s.id,
         nombre: s.nombre,
@@ -99,6 +100,15 @@ export async function POST(req: NextRequest, { params }: Ctx) {
   const { data: course } = await supabaseAdmin.from("courses").select("id, titulo").eq("id", courseId).maybeSingle();
   if (!course) return NextResponse.json({ error: "Curso no encontrado" }, { status: 404 });
 
+  // Horario de cursada: obligatorio elegir (o "sin horario") si el curso tiene horarios.
+  let scheduleId: string | null = null;
+  if (typeof body.scheduleId === "string" && body.scheduleId) {
+    if (!(await horarioDelCurso(body.scheduleId, courseId))) {
+      return NextResponse.json({ error: "Ese horario no pertenece al curso." }, { status: 400 });
+    }
+    scheduleId = body.scheduleId;
+  }
+
   let { data: student } = await supabaseAdmin
     .from("course_students")
     .select("id, nombre, email, password_hash")
@@ -117,7 +127,10 @@ export async function POST(req: NextRequest, { params }: Ctx) {
 
   const { error: enrError } = await supabaseAdmin
     .from("course_enrollments")
-    .upsert({ student_id: student.id, course_id: courseId, activo: true }, { onConflict: "student_id,course_id" });
+    .upsert(
+      { student_id: student.id, course_id: courseId, activo: true, schedule_id: scheduleId },
+      { onConflict: "student_id,course_id" }
+    );
   if (enrError) return NextResponse.json({ error: enrError.message }, { status: 400 });
 
   let url: string | null = null;

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAuth } from "@/lib/apiAuth";
 import { supabaseAdmin } from "@/lib/supabase";
-import { COURSE_COLS, MATERIALS_BUCKET, courseUpdates } from "@/lib/aula/admin";
+import { COURSE_COLS, MATERIALS_BUCKET, courseUpdates, getHorarios } from "@/lib/aula/admin";
 
 type Ctx = { params: Promise<{ id: string }> };
 
@@ -11,7 +11,7 @@ export async function GET(_req: NextRequest, { params }: Ctx) {
   const { id } = await params;
   const { data } = await supabaseAdmin.from("courses").select(COURSE_COLS).eq("id", id).maybeSingle();
   if (!data) return NextResponse.json({ error: "Curso no encontrado" }, { status: 404 });
-  return NextResponse.json(data);
+  return NextResponse.json({ ...data, horarios: await getHorarios(id) });
 }
 
 export async function PATCH(req: NextRequest, { params }: Ctx) {
@@ -33,7 +33,7 @@ export async function PATCH(req: NextRequest, { params }: Ctx) {
     const msg = /duplicate|unique/i.test(error.message) ? "Ya existe otro curso con esa dirección." : error.message;
     return NextResponse.json({ error: msg }, { status: 400 });
   }
-  return NextResponse.json(data);
+  return NextResponse.json({ ...data, horarios: await getHorarios(id) });
 }
 
 export async function DELETE(_req: NextRequest, { params }: Ctx) {

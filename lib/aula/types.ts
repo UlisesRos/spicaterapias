@@ -1,5 +1,7 @@
 // Tipos compartidos de la plataforma de cursos (servidor y cliente).
 
+import type { ProximaClase } from "./horarios";
+
 export type CourseEstado = "borrador" | "activo" | "finalizado";
 export type VideoProvider = "youtube" | "vimeo";
 
@@ -51,7 +53,16 @@ export type LessonSummary = {
   vista: boolean;
 };
 
-export type StudentCourse = Course & {
+/** Horario de cursada del alumno, ya resuelto para mostrar. */
+export type HorarioAlumno = {
+  /** "Martes · 18:00 a 20:00" */
+  texto: string;
+  proxima: ProximaClase | null;
+};
+
+export type EnrolledCourse = Course & { horario: HorarioAlumno | null };
+
+export type StudentCourse = EnrolledCourse & {
   totalClases: number;
   completadas: number;
   ultimaClase: { id: string; orden: number; titulo: string } | null;

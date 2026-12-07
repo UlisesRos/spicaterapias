@@ -1,8 +1,11 @@
 import { supabaseAdmin } from "@/lib/supabase";
 import { buildEmbedUrl } from "./video";
+import { formatHorario, proximaClase } from "./horarios";
 import type {
   ContentBlock,
   Course,
+  EnrolledCourse,
+  HorarioAlumno,
   Lesson,
   LessonSummary,
   StudentCourse,
@@ -18,18 +21,31 @@ export function cleanTitle(t: string) {
   return t.replace(/^Clase\s*\d+\s*[—–:-]\s*/i, "");
 }
 
+type ScheduleRow = { dia: number; hora_inicio: string; hora_fin: string } | null;
+
+function resolverHorario(h: ScheduleRow, curso: Course): HorarioAlumno | null {
+  if (!h) return null;
+  return {
+    texto: formatHorario(h),
+    proxima: proximaClase(h, { fechaInicio: curso.fecha_inicio, finalizado: curso.estado === "finalizado" }),
+  };
+}
+
 /* ─── Cursos del alumno ───────────────────────────────────────── */
 
 export async function getStudentCourses(studentId: string): Promise<StudentCourse[]> {
   const { data: enrollments } = await supabaseAdmin
     .from("course_enrollments")
-    .select(`course_id, courses(${COURSE_COLS})`)
+    .select(`course_id, courses(${COURSE_COLS}), course_schedules(dia, hora_inicio, hora_fin)`)
     .eq("student_id", studentId)
     .eq("activo", true);
 
-  const courses = (enrollments ?? [])
-    .map((e) => e.courses as unknown as Course | null)
-    .filter((c): c is Course => !!c && c.estado !== "borrador")
+  const courses: EnrolledCourse[] = (enrollments ?? [])
+    .flatMap((e) => {
+      const c = e.courses as unknown as Course | null;
+      if (!c || c.estado === "borrador") return [];
+      return [{ ...c, horario: resolverHorario(e.course_schedules as unknown as ScheduleRow, c) }];
+    })
     .sort((a, b) => a.orden - b.orden);
 
   if (courses.length === 0) return [];
@@ -79,7 +95,7 @@ export async function getStudentCourses(studentId: string): Promise<StudentCours
 /* ─── Un curso con sus clases ─────────────────────────────────── */
 
 /** Devuelve el curso solo si el alumno tiene una inscripción activa. */
-export async function getEnrolledCourse(slug: string, studentId: string): Promise<Course | null> {
+export async function getEnrolledCourse(slug: string, studentId: string): Promise<EnrolledCourse | null> {
   const { data: course } = await supabaseAdmin
     .from("courses")
     .select(COURSE_COLS)
@@ -89,13 +105,15 @@ export async function getEnrolledCourse(slug: string, studentId: string): Promis
 
   const { data: enr } = await supabaseAdmin
     .from("course_enrollments")
-    .select("id")
+    .select("id, course_schedules(dia, hora_inicio, hora_fin)")
     .eq("course_id", course.id)
     .eq("student_id", studentId)
     .eq("activo", true)
     .maybeSingle();
+  if (!enr) return null;
 
-  return enr ? (course as Course) : null;
+  const c = course as Course;
+  return { ...c, horario: resolverHorario(enr.course_schedules as unknown as ScheduleRow, c) };
 }
 
 export async function getLessonSummaries(courseId: string, studentId: string): Promise<LessonSummary[]> {

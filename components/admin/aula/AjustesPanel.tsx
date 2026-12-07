@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { Check, Loader2, Trash2 } from "lucide-react";
 import { ESTADO_LABEL, Field, btnPrimary, inputCls, type Estado } from "./ui";
+import HorariosEditor, { fromDrafts, toDrafts } from "./HorariosEditor";
+import type { Horario } from "@/lib/aula/horarios";
 
 export type CursoData = {
   id: string;
@@ -13,6 +15,7 @@ export type CursoData = {
   modalidad: string | null;
   fecha_inicio: string | null;
   estado: Estado;
+  horarios: Horario[];
 };
 
 export default function AjustesPanel({
@@ -33,6 +36,7 @@ export default function AjustesPanel({
     fecha_inicio: curso.fecha_inicio ?? "",
     estado: curso.estado,
   });
+  const [horarios, setHorarios] = useState(() => toDrafts(curso.horarios));
   const [state, setState] = useState<"idle" | "saving" | "saved">("idle");
   const [error, setError] = useState("");
 
@@ -54,7 +58,20 @@ export default function AjustesPanel({
       setState("idle");
       return;
     }
-    onSaved(data);
+    const resH = await fetch(`/api/admin/cursos/${curso.id}/horarios`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ horarios: fromDrafts(horarios) }),
+    });
+    const dataH = await resH.json().catch(() => ({}));
+    if (!resH.ok) {
+      onSaved(data);
+      setError(dataH.error ?? "Se guardó el curso, pero no los horarios.");
+      setState("idle");
+      return;
+    }
+    setHorarios(toDrafts(dataH));
+    onSaved({ ...data, horarios: dataH });
     setForm((f) => ({ ...f, slug: data.slug }));
     setState("saved");
     setTimeout(() => setState("idle"), 1800);
@@ -114,6 +131,15 @@ export default function AjustesPanel({
                 </option>
               ))}
             </select>
+          </Field>
+        </div>
+
+        <div className="border-t border-gray-100 pt-4">
+          <Field
+            label="Días y horarios"
+            hint="Si quitás un horario, los alumnos asignados a él quedan sin horario hasta que les elijas otro."
+          >
+            <HorariosEditor value={horarios} onChange={setHorarios} />
           </Field>
         </div>
 

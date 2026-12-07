@@ -287,6 +287,13 @@ export async function consumeToken(tokenId: string): Promise<boolean> {
  * hacer que el email lleve el token a un dominio ajeno.
  */
 export async function siteOrigin(): Promise<string> {
+  // En los deploys de prueba de Vercel el enlace tiene que volver a la misma
+  // versión de prueba (el dominio real todavía puede no tener estos cambios).
+  // VERCEL_BRANCH_URL / VERCEL_URL las define Vercel, no el visitante.
+  if (process.env.VERCEL_ENV === "preview") {
+    const host = process.env.VERCEL_BRANCH_URL ?? process.env.VERCEL_URL;
+    if (host) return `https://${host}`;
+  }
   if (process.env.NEXT_PUBLIC_SITE_URL) return process.env.NEXT_PUBLIC_SITE_URL.replace(/\/$/, "");
   if (process.env.NODE_ENV === "production") return "https://spicaterapias.com.ar";
   const h = await headers();

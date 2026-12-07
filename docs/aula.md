@@ -16,7 +16,7 @@ Alumnos: `/aula` · Administración: `/admin/cursos`.
    | `JWT_SECRET` | Ya existe. Firma las sesiones. |
    | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SERVICE_ROLE_KEY` | Ya existen. |
    | `NEXT_PUBLIC_SITE_URL` | Recomendado: `https://spicaterapias.com.ar`. Se usa para armar los enlaces de invitación. |
-   | `RESEND_API_KEY`, `RESEND_FROM_SILVANA` | Opcional. Si están, las invitaciones y la recuperación de contraseña se envían por email. El remitente debe ser de un dominio verificado en Resend. Sin esto, el enlace se comparte por WhatsApp desde el admin. |
+   | `RESEND_API_KEY`, `RESEND_FROM_SILVANA`, `RESEND_FROM` | Opcional. `RESEND_FROM_SILVANA` firma los mails del aula; `RESEND_FROM` el aviso del formulario de contacto. Si están, las invitaciones y la recuperación de contraseña se envían por email. El remitente debe ser de un dominio verificado en Resend. Sin esto, el enlace se comparte por WhatsApp desde el admin. |
 
 ## Cursos iniciales
 

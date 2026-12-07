@@ -115,13 +115,14 @@ export async function POST(req: NextRequest) {
 
     const resend = new Resend(process.env.RESEND_API_KEY)
 
-    await resend.emails.send({
-      from: "Spica Terapias <onboarding@resend.dev>",
+    const { error } = await resend.emails.send({
+      from: FROM_SENDER,
       to: "spica.terapiascomplementarias@gmail.com",
       replyTo: data.email,
       subject: `Nueva consulta desde Spica Terapias — ${data.nombre}`,
       html: buildAdminEmail(data),
     })
+    if (error) throw new Error(`Resend: ${error.message}`)
 
     return NextResponse.json({ ok: true })
   } catch (err) {

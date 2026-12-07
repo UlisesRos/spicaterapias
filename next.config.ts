@@ -9,6 +9,19 @@ const nextConfig: NextConfig = {
       { source: "/cursos/tarot-terapeutico/aula/:clase", destination: "/aula/tarot-terapeutico/:clase", permanent: true },
     ];
   },
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          // Evita que los tokens de ?token= viajen a otros sitios en el Referer.
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+        ],
+      },
+    ];
+  },
   images: {
     qualities: [75, 95],
     remotePatterns: [

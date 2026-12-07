@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
 import { createToken, siteOrigin } from "@/lib/aula/auth";
 import { sendRecuperacion } from "@/lib/aula/mail";
 import { supabaseAdmin } from "@/lib/supabase";
@@ -9,6 +9,17 @@ export async function POST(req: NextRequest) {
   const email = typeof body.email === "string" ? body.email.toLowerCase().trim() : "";
 
   if (email) {
+    // El origen se resuelve ahora (puede leer headers); el resto corre después
+    // de responder, así el tiempo de respuesta no revela si la cuenta existe.
+    const origin = await siteOrigin();
+    after(() => enviarRecuperacion(email, origin).catch((e) => console.error("[aula] recuperar:", e)));
+  }
+
+  return NextResponse.json({ ok: true });
+}
+
+async function enviarRecuperacion(email: string, origin: string) {
+  {
     const { data: s } = await supabaseAdmin
       .from("course_students")
       .select("id, email, nombre, activo, password_hash")
@@ -27,11 +38,9 @@ export async function POST(req: NextRequest) {
 
       if (!reciente?.length) {
         const token = await createToken(s.id, "recuperacion");
-        const url = `${await siteOrigin()}/aula/restablecer?token=${token}`;
+        const url = `${origin}/aula/restablecer?token=${token}`;
         await sendRecuperacion({ to: s.email, nombre: s.nombre, url });
       }
     }
   }
-
-  return NextResponse.json({ ok: true });
 }

@@ -31,7 +31,9 @@ CREATE TABLE IF NOT EXISTS courses (
 --    alumnos y sus clases (se migran más abajo).
 --  · Intensivos de verano (presencial y online): arrancan vacíos y en
 --    borrador; las clases se graban y se suben a medida que se dan.
-INSERT INTO courses (slug, titulo, subtitulo, modalidad, estado, orden) VALUES
+INSERT INTO courses (slug, titulo, subtitulo, modalidad, estado, orden)
+SELECT v.slug, v.titulo, v.subtitulo, v.modalidad, v.estado, v.orden
+FROM (VALUES
   ('tarot-terapeutico', 'Tarot Terapéutico',
    'Formación online grabada, a tu ritmo.',
    'Online · a tu ritmo', 'activo', 1),
@@ -41,6 +43,9 @@ INSERT INTO courses (slug, titulo, subtitulo, modalidad, estado, orden) VALUES
   ('constelaciones-familiares', 'Constelaciones Familiares · Intensivo de verano',
    'El orden del amor en los sistemas familiares.',
    'Presencial y online', 'borrador', 3)
+) AS v(slug, titulo, subtitulo, modalidad, estado, orden)
+-- Solo en una base sin cursos: si se vuelve a correr, no recrea cursos borrados.
+WHERE NOT EXISTS (SELECT 1 FROM courses)
 ON CONFLICT (slug) DO NOTHING;
 
 -- ── 2. Alumnos (cuentas) ────────────────────────────────────────────────

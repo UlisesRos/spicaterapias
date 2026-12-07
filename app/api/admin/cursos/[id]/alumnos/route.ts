@@ -101,7 +101,8 @@ export async function POST(req: NextRequest, { params }: Ctx) {
   if (!course) return NextResponse.json({ error: "Curso no encontrado" }, { status: 404 });
 
   // Horario de cursada: obligatorio elegir (o "sin horario") si el curso tiene horarios.
-  let scheduleId: string | null = null;
+  // undefined = no se tocó (se conserva el horario actual); null = sin horario.
+  let scheduleId: string | null | undefined = body.scheduleId === null ? null : undefined;
   if (typeof body.scheduleId === "string" && body.scheduleId) {
     if (!(await horarioDelCurso(body.scheduleId, courseId))) {
       return NextResponse.json({ error: "Ese horario no pertenece al curso." }, { status: 400 });
@@ -128,7 +129,12 @@ export async function POST(req: NextRequest, { params }: Ctx) {
   const { error: enrError } = await supabaseAdmin
     .from("course_enrollments")
     .upsert(
-      { student_id: student.id, course_id: courseId, activo: true, schedule_id: scheduleId },
+      {
+        student_id: student.id,
+        course_id: courseId,
+        activo: true,
+        ...(scheduleId !== undefined ? { schedule_id: scheduleId } : {}),
+      },
       { onConflict: "student_id,course_id" }
     );
   if (enrError) return NextResponse.json({ error: enrError.message }, { status: 400 });

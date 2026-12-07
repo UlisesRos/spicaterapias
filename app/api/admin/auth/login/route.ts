@@ -3,8 +3,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { createSession, validateCredentials, COOKIE_NAME, COOKIE_MAX_AGE } from "@/lib/auth";
 
 export async function POST(request: NextRequest) {
-  const body = await request.json();
-  const { username, password } = body;
+  const body = await request.json().catch(() => ({}));
+  const { username, password } = body ?? {};
 
   if (!validateCredentials(username, password)) {
     return NextResponse.json({ error: "Credenciales incorrectas" }, { status: 401 });

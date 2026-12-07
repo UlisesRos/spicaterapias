@@ -1,3 +1,4 @@
+import { createHash, timingSafeEqual } from "node:crypto";
 import { SignJWT, jwtVerify } from "jose";
 
 const JWT_SECRET = new TextEncoder().encode(process.env.JWT_SECRET!);
@@ -22,11 +23,16 @@ export async function verifySession(token: string): Promise<boolean> {
   }
 }
 
-export function validateCredentials(username: string, password: string): boolean {
-  return (
-    username === process.env.ADMIN_USERNAME &&
-    password === process.env.ADMIN_PASSWORD
-  );
+const digest = (v: string) => createHash("sha256").update(v).digest();
+
+/** Compara en tiempo constante. Sin variables configuradas, nadie entra. */
+export function validateCredentials(username: unknown, password: unknown): boolean {
+  const u = process.env.ADMIN_USERNAME;
+  const p = process.env.ADMIN_PASSWORD;
+  if (!u || !p || typeof username !== "string" || typeof password !== "string") return false;
+  const okU = timingSafeEqual(digest(username), digest(u));
+  const okP = timingSafeEqual(digest(password), digest(p));
+  return okU && okP;
 }
 
 export { COOKIE_NAME, COOKIE_MAX_AGE };

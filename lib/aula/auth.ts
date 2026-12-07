@@ -139,11 +139,10 @@ export async function requireStudent(): Promise<
 
 /* ─── Login con bloqueo por intentos fallidos ─────────────────── */
 
-let dummyHashPromise: Promise<string> | null = null;
-function dummyHash() {
-  dummyHashPromise ??= bcrypt.hash("spica-dummy-password", 12);
-  return dummyHashPromise;
-}
+// Hash bcrypt real (costo 12) de una contraseña descartable: igualar tiempos
+// cuando el email no existe, sin calcularlo en el primer pedido.
+const DUMMY_HASH = "$2b$12$jdj4hi6RjAmxruQD6MUwnufVobE0cQixsRZXOazYC9jjE14obRt7a";
+const dummyHash = async () => DUMMY_HASH;
 
 export type LoginResult =
   | { ok: true; student: { id: string; email: string } }
@@ -171,27 +170,27 @@ export async function authenticate(emailRaw: string, password: string): Promise<
     return generic;
   }
 
-  const valid = await bcrypt.compare(password, student.password_hash);
   const bloqueada = !!student.locked_until && new Date(student.locked_until) > new Date();
-
   if (bloqueada) {
-    // El aviso de bloqueo solo se muestra a quien sabe la contraseña.
-    return valid
-      ? {
-          ok: false,
-          status: 429,
-          error: `Por seguridad pausamos el ingreso tras varios intentos fallidos. Probá de nuevo en ${BLOQUEO_MINUTOS} minutos o restablecé tu contraseña.`,
-        }
-      : generic;
+    // Mientras dure el bloqueo no se evalúa la contraseña: la respuesta es la
+    // misma sea correcta o no, así no se puede seguir probando.
+    await bcrypt.compare(password, await dummyHash());
+    return {
+      ok: false,
+      status: 429,
+      error: `Por seguridad pausamos el ingreso tras varios intentos fallidos. Probá de nuevo en ${BLOQUEO_MINUTOS} minutos o restablecé tu contraseña.`,
+    };
   }
 
+  const valid = await bcrypt.compare(password, student.password_hash);
   if (!valid) {
     // Incremento atómico en la base (evita saltear el límite con pedidos en paralelo).
-    await supabaseAdmin.rpc("aula_login_fallido", {
+    const { error } = await supabaseAdmin.rpc("aula_login_fallido", {
       p_student: student.id,
       p_max: MAX_INTENTOS,
       p_minutos: BLOQUEO_MINUTOS,
     });
+    if (error) console.error("[aula] aula_login_fallido:", error.message);
     return generic;
   }
 

@@ -34,11 +34,12 @@ function resolverHorario(h: ScheduleRow, curso: Course): HorarioAlumno | null {
 /* ─── Cursos del alumno ───────────────────────────────────────── */
 
 export async function getStudentCourses(studentId: string): Promise<StudentCourse[]> {
-  const { data: enrollments } = await supabaseAdmin
+  const { data: enrollments, error } = await supabaseAdmin
     .from("course_enrollments")
     .select(`course_id, courses(${COURSE_COLS}), course_schedules(dia, hora_inicio, hora_fin)`)
     .eq("student_id", studentId)
     .eq("activo", true);
+  if (error) console.error("[aula] getStudentCourses:", error.message);
 
   const courses: EnrolledCourse[] = (enrollments ?? [])
     .flatMap((e) => {
@@ -103,13 +104,14 @@ export async function getEnrolledCourse(slug: string, studentId: string): Promis
     .maybeSingle();
   if (!course || course.estado === "borrador") return null;
 
-  const { data: enr } = await supabaseAdmin
+  const { data: enr, error } = await supabaseAdmin
     .from("course_enrollments")
     .select("id, course_schedules(dia, hora_inicio, hora_fin)")
     .eq("course_id", course.id)
     .eq("student_id", studentId)
     .eq("activo", true)
     .maybeSingle();
+  if (error) console.error("[aula] getEnrolledCourse:", error.message);
   if (!enr) return null;
 
   const c = course as Course;

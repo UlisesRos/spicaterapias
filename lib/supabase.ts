@@ -15,8 +15,12 @@ const supabaseServiceKey =
 
 export const supabase = createClient(supabaseUrl, supabaseAnonKey);
 
-// Cliente con permisos completos — solo usar en server-side
-export const supabaseAdmin = createClient(supabaseUrl, supabaseServiceKey);
+// Cliente con permisos completos — solo usar en server-side. En el navegador
+// no se crea (algunos componentes cliente importan este módulo por `supabase`).
+export const supabaseAdmin =
+  typeof window === "undefined"
+    ? createClient(supabaseUrl, supabaseServiceKey)
+    : (null as unknown as ReturnType<typeof createClient>);
 
 export type Post = {
   id: string;

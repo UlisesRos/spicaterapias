@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { Cormorant_Garamond, Questrial } from "next/font/google";
-import { headers } from "next/headers";
 import "./globals.css";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import JsonLd from "@/components/ui/JsonLd";
 import WhatsAppButton from "@/components/ui/WhatsAppButton";
+import SiteChrome from "@/components/layout/SiteChrome";
 import {
   getLocalBusinessSchema,
   getPersonSchema,
@@ -59,35 +59,35 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function RootLayout({
+export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const headersList = await headers();
-  const pathname = headersList.get("x-pathname") ?? "";
-  // El admin y el aula tienen su propia interfaz (sin navbar ni footer del sitio)
-  const isAppShell = pathname.startsWith("/admin") || pathname === "/aula" || pathname.startsWith("/aula/");
-
   return (
     <html
       lang="es"
       className={`${cormorantGaramond.variable} ${questrial.variable}`}
     >
       <body className="antialiased flex flex-col min-h-screen">
-        {isAppShell ? (
-          children
-        ) : (
-          <>
-            <JsonLd data={getLocalBusinessSchema()} />
-            <JsonLd data={getPersonSchema()} />
-            <JsonLd data={getWebSiteSchema()} />
-            <Navbar />
-            <main className="flex-1">{children}</main>
-            <Footer />
-            <WhatsAppButton />
-          </>
-        )}
+        <SiteChrome
+          chrome={
+            <>
+              <JsonLd data={getLocalBusinessSchema()} />
+              <JsonLd data={getPersonSchema()} />
+              <JsonLd data={getWebSiteSchema()} />
+              <Navbar />
+            </>
+          }
+          footer={
+            <>
+              <Footer />
+              <WhatsAppButton />
+            </>
+          }
+        >
+          {children}
+        </SiteChrome>
       </body>
     </html>
   );

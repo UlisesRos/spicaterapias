@@ -31,7 +31,8 @@ ALTER TABLE course_enrollments
 
 CREATE INDEX IF NOT EXISTS course_enrollments_schedule_idx ON course_enrollments (schedule_id);
 
--- Horarios iniciales de los intensivos de verano (solo si todavía no tienen).
+-- Horarios iniciales de los intensivos de verano. Solo se cargan si la tabla
+-- está vacía, para no recrear horarios que el admin haya borrado después.
 INSERT INTO course_schedules (course_id, dia, hora_inicio, hora_fin, orden)
 SELECT c.id, v.dia, v.hora_inicio::time, v.hora_fin::time, v.orden
 FROM courses c
@@ -41,4 +42,4 @@ JOIN (VALUES
   ('constelaciones-familiares',   1, '09:00', '11:00', 0),
   ('constelaciones-familiares',   1, '18:00', '20:00', 1)
 ) AS v(slug, dia, hora_inicio, hora_fin, orden) ON v.slug = c.slug
-WHERE NOT EXISTS (SELECT 1 FROM course_schedules s WHERE s.course_id = c.id);
+WHERE NOT EXISTS (SELECT 1 FROM course_schedules);

@@ -4,11 +4,11 @@ import { FROM_SITIO } from "@/lib/email"
 import { z } from "zod"
 
 const contactSchema = z.object({
-  nombre: z.string().min(2, "El nombre es requerido"),
-  email: z.string().email("El email no es válido"),
-  telefono: z.string().optional(),
-  tema: z.string().min(1, "Seleccioná un tema"),
-  mensaje: z.string().min(5, "El mensaje es muy corto"),
+  nombre: z.string().trim().min(2, "El nombre es requerido").max(120),
+  email: z.string().email("El email no es válido").max(200),
+  telefono: z.string().max(40).optional(),
+  tema: z.string().min(1, "Seleccioná un tema").max(80),
+  mensaje: z.string().min(5, "El mensaje es muy corto").max(5000),
   aceptaWhatsapp: z.boolean().optional(),
 })
 
@@ -28,9 +28,13 @@ const TEMAS_LABELS: Record<string, string> = {
   "todavia-no-lo-se": "Todavía no lo sé",
 }
 
+const esc = (s: string) =>
+  s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;")
+
 function buildAdminEmail(d: ContactData): string {
-  const temaLabel = TEMAS_LABELS[d.tema] ?? d.tema
-  const telefono = d.telefono?.trim() || "No indicó"
+  const temaLabel = esc(TEMAS_LABELS[d.tema] ?? d.tema)
+  const telefono = esc(d.telefono?.trim() || "No indicó")
+  const email = esc(d.email)
   const whatsappLine = d.aceptaWhatsapp
     ? `<p style="margin:16px 0 0;padding:12px 16px;background:#f0faf4;border-radius:8px;font-size:13px;color:#2a6b3e;">
         ✓ La persona aceptó ser contactada por WhatsApp.
@@ -48,11 +52,11 @@ function buildAdminEmail(d: ContactData): string {
     </div>
 
     <div style="background:#ffffff;padding:0 28px 28px;border:1px solid #e8ddd0;border-top:none;border-radius:0 0 12px 12px">
-      ${row("Nombre", d.nombre)}
-      ${row("Email", `<a href="mailto:${d.email}" style="color:#e3392a;text-decoration:none">${d.email}</a>`)}
+      ${row("Nombre", esc(d.nombre))}
+      ${row("Email", `<a href="mailto:${encodeURIComponent(d.email)}" style="color:#e3392a;text-decoration:none">${email}</a>`)}
       ${row("Teléfono / WhatsApp", telefono)}
       ${row("Consulta sobre", temaLabel)}
-      ${row("Mensaje", d.mensaje, true)}
+      ${row("Mensaje", esc(d.mensaje), true)}
     </div>
 
     ${whatsappLine}
@@ -118,7 +122,7 @@ export async function POST(req: NextRequest) {
       from: FROM_SITIO,
       to: "spica.terapiascomplementarias@gmail.com",
       replyTo: data.email,
-      subject: `Nueva consulta desde Spica Terapias — ${data.nombre}`,
+      subject: `Nueva consulta desde Spica Terapias — ${data.nombre.replace(/[\r\n]+/g, " ")}`,
       html: buildAdminEmail(data),
     })
     if (error) throw new Error(`Resend: ${error.message}`)

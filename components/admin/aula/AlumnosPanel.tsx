@@ -236,7 +236,12 @@ function DarAcceso({
     const res = await fetch(`/api/admin/cursos/${cursoId}/alumnos`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ nombre, email, enviarEmail, scheduleId: horario && horario !== SIN_HORARIO ? horario : null }),
+      body: JSON.stringify({
+        nombre,
+        email,
+        enviarEmail,
+        ...(horarios.length > 0 ? { scheduleId: horario !== SIN_HORARIO ? horario : null } : {}),
+      }),
     });
     const d = await res.json().catch(() => ({}));
     setSaving(false);

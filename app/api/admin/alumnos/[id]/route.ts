@@ -34,6 +34,7 @@ export async function DELETE(_req: NextRequest, { params }: Ctx) {
   const authError = await requireAuth();
   if (authError) return authError;
   const { id } = await params;
-  await supabaseAdmin.from("course_students").delete().eq("id", id);
+  const { error } = await supabaseAdmin.from("course_students").delete().eq("id", id);
+  if (error) return NextResponse.json({ error: error.message }, { status: 400 });
   return NextResponse.json({ ok: true });
 }

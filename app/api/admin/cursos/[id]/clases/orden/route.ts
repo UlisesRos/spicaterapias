@@ -11,10 +11,15 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
   const ids: string[] = Array.isArray(body.ids) ? body.ids.filter((x: unknown) => typeof x === "string") : [];
   if (!ids.length) return NextResponse.json({ error: "Orden vacío" }, { status: 400 });
 
-  await Promise.all(
+  const res = await Promise.all(
     ids.map((lessonId, i) =>
       supabaseAdmin.from("course_lessons").update({ orden: i + 1 }).eq("id", lessonId).eq("course_id", id)
     )
   );
+  const error = res.find((r) => r.error)?.error;
+  if (error) {
+    console.error("[admin]", error.message);
+    return NextResponse.json({ error: "No se pudo completar. Probá de nuevo." }, { status: 500 });
+  }
   return NextResponse.json({ ok: true });
 }

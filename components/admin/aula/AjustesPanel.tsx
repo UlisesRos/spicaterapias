@@ -47,11 +47,20 @@ export default function AjustesPanel({
     e.preventDefault();
     setState("saving");
     setError("");
+    // El estado se cambia con el selector del encabezado: no se reenvía acá
+    // (evita volver a un valor viejo si se cambió arriba después de abrir Ajustes).
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { estado: _estado, ...campos } = form;
     const res = await fetch(`/api/admin/cursos/${curso.id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(form),
-    });
+      body: JSON.stringify(campos),
+    }).catch(() => null);
+    if (!res) {
+      setError("No se pudo conectar. Revisá tu conexión y probá de nuevo.");
+      setState("idle");
+      return;
+    }
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
       setError(data.error ?? "No se pudo guardar.");
@@ -62,9 +71,9 @@ export default function AjustesPanel({
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ horarios: fromDrafts(horarios) }),
-    });
-    const dataH = await resH.json().catch(() => ({}));
-    if (!resH.ok) {
+    }).catch(() => null);
+    const dataH = resH ? await resH.json().catch(() => ({})) : {};
+    if (!resH || !resH.ok) {
       onSaved(data);
       setError(dataH.error ?? "Se guardó el curso, pero no los horarios.");
       setState("idle");
@@ -82,7 +91,11 @@ export default function AjustesPanel({
       `Esto borra el curso "${curso.titulo}" con todas sus clases, PDFs y el avance de los alumnos. Las cuentas de los alumnos se conservan.\n\nPara confirmar, escribí BORRAR:`
     );
     if (escrito?.trim().toUpperCase() !== "BORRAR") return;
-    await fetch(`/api/admin/cursos/${curso.id}`, { method: "DELETE" });
+    const res = await fetch(`/api/admin/cursos/${curso.id}`, { method: "DELETE" }).catch(() => null);
+    if (!res?.ok) {
+      window.alert("No se pudo borrar el curso. Probá de nuevo.");
+      return;
+    }
     onDeleted();
   }
 
@@ -116,21 +129,12 @@ export default function AjustesPanel({
           <textarea value={form.descripcion} onChange={set("descripcion")} rows={4} className={`${inputCls} resize-y`} />
         </Field>
 
-        <div className="grid sm:grid-cols-3 gap-4">
+        <div className="grid sm:grid-cols-2 gap-4">
           <Field label="Modalidad">
             <input value={form.modalidad} onChange={set("modalidad")} placeholder="Presencial y online" className={inputCls} />
           </Field>
           <Field label="Fecha de inicio">
             <input type="date" value={form.fecha_inicio} onChange={set("fecha_inicio")} className={inputCls} />
-          </Field>
-          <Field label="Estado">
-            <select value={form.estado} onChange={set("estado")} className={inputCls}>
-              {(Object.keys(ESTADO_LABEL) as Estado[]).map((e) => (
-                <option key={e} value={e}>
-                  {ESTADO_LABEL[e]}
-                </option>
-              ))}
-            </select>
           </Field>
         </div>
 

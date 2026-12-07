@@ -47,6 +47,7 @@ export async function POST(req: NextRequest, { params }: Ctx) {
     .single();
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
 
-  const contenido = body.contenido !== undefined ? await replaceContenido(data.id, body.contenido) : [];
+  const contenido =
+    body.contenido !== undefined ? await replaceContenido(data.id, body.contenido).catch(() => []) : [];
   return NextResponse.json({ ...data, contenido }, { status: 201 });
 }

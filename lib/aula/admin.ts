@@ -90,7 +90,15 @@ type BloqueInput = { titulo?: unknown; cuerpo?: unknown };
 
 /** Reemplaza el material en texto de una clase. */
 export async function replaceContenido(lessonId: string, bloques: unknown) {
-  await supabaseAdmin.from("course_content").delete().eq("lesson_id", lessonId);
+  // Primero se insertan los bloques nuevos y recién después se borran los
+  // anteriores: si algo falla, el contenido viejo no se pierde.
+  const { data: previos } = await supabaseAdmin.from("course_content").select("id").eq("lesson_id", lessonId);
+  const viejos = (previos ?? []).map((r) => r.id);
+  const borrarViejos = async () => {
+    if (!viejos.length) return;
+    const { error } = await supabaseAdmin.from("course_content").delete().in("id", viejos);
+    if (error) throw new Error("No se pudo actualizar el contenido de la clase.");
+  };
   const rows = (Array.isArray(bloques) ? (bloques as BloqueInput[]) : [])
     .map((b, i) => ({
       lesson_id: lessonId,
@@ -99,8 +107,13 @@ export async function replaceContenido(lessonId: string, bloques: unknown) {
       orden: i,
     }))
     .filter((b) => b.cuerpo.length > 0);
-  if (!rows.length) return [];
-  const { data } = await supabaseAdmin.from("course_content").insert(rows).select("id, titulo, cuerpo");
+  if (!rows.length) {
+    await borrarViejos();
+    return [];
+  }
+  const { data, error } = await supabaseAdmin.from("course_content").insert(rows).select("id, titulo, cuerpo");
+  if (error) throw new Error("No se pudo guardar el contenido de la clase.");
+  await borrarViejos();
   return data ?? [];
 }
 

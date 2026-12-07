@@ -52,6 +52,7 @@ export default function ClasesPanel({ cursoId }: { cursoId: string }) {
     fetch(`/api/admin/cursos/${cursoId}/clases`)
       .then((r) => r.json())
       .then((d) => setClases(Array.isArray(d) ? d : []))
+      .catch(() => window.alert("No se pudieron cargar las clases. Recargá la página."))
       .finally(() => setLoading(false));
   }, [cursoId]);
 
@@ -61,9 +62,13 @@ export default function ClasesPanel({ cursoId }: { cursoId: string }) {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ titulo: `Clase ${clases.length + 1}` }),
-    });
+    }).catch(() => null);
     setAdding(false);
-    if (res.ok) {
+    if (!res?.ok) {
+      window.alert("No se pudo agregar la clase. Probá de nuevo.");
+      return;
+    }
+    {
       const nueva: Clase = await res.json();
       setClases((p) => [...p, nueva]);
       setExpanded(nueva.id);
@@ -76,12 +81,17 @@ export default function ClasesPanel({ cursoId }: { cursoId: string }) {
     const next = [...clases];
     [next[index], next[j]] = [next[j], next[index]];
     const renum = next.map((c, i) => ({ ...c, orden: i + 1 }));
+    const antes = clases;
     setClases(renum);
-    await fetch(`/api/admin/cursos/${cursoId}/clases/orden`, {
+    const res = await fetch(`/api/admin/cursos/${cursoId}/clases/orden`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ ids: renum.map((c) => c.id) }),
-    });
+    }).catch(() => null);
+    if (!res?.ok) {
+      setClases(antes);
+      window.alert("No se pudo cambiar el orden. Probá de nuevo.");
+    }
   }
 
   if (loading) {
@@ -210,14 +220,18 @@ function ClaseEditor({
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ publicado: v }),
-    });
-    if (res.ok) onUpdated(await res.json());
+    }).catch(() => null);
+    if (res?.ok) onUpdated(await res.json());
     else setPublicado(!v);
   }
 
   async function remove() {
     if (!window.confirm(`¿Eliminar "${clase.titulo}"? Se borran el video asociado, el PDF y el avance de los alumnos en esta clase.`)) return;
-    await fetch(`/api/admin/clases/${clase.id}`, { method: "DELETE" });
+    const res = await fetch(`/api/admin/clases/${clase.id}`, { method: "DELETE" }).catch(() => null);
+    if (!res?.ok) {
+      window.alert("No se pudo eliminar la clase. Probá de nuevo.");
+      return;
+    }
     onDeleted();
   }
 
@@ -485,7 +499,11 @@ function PdfField({ clase, onUpdated }: { clase: Clase; onUpdated: (c: Clase) =>
 
   async function quitar() {
     if (!window.confirm("¿Quitar el PDF de esta clase?")) return;
-    await fetch(`/api/admin/clases/${clase.id}/pdf`, { method: "DELETE" });
+    const res = await fetch(`/api/admin/clases/${clase.id}/pdf`, { method: "DELETE" }).catch(() => null);
+    if (!res?.ok) {
+      window.alert("No se pudo quitar el PDF. Probá de nuevo.");
+      return;
+    }
     onUpdated({ ...clase, pdf_path: null, pdf_nombre: null });
   }
 

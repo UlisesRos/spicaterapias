@@ -34,6 +34,10 @@ export async function DELETE(_req: NextRequest, { params }: Ctx) {
   const authError = await requireAuth();
   if (authError) return authError;
   const { id } = await params;
-  await supabaseAdmin.from("course_enrollments").delete().eq("id", id);
+  const { error } = await supabaseAdmin.from("course_enrollments").delete().eq("id", id);
+  if (error) {
+    console.error("[admin]", error.message);
+    return NextResponse.json({ error: "No se pudo completar. Probá de nuevo." }, { status: 500 });
+  }
   return NextResponse.json({ ok: true });
 }

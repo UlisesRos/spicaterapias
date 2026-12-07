@@ -112,15 +112,24 @@ export async function POST(req: NextRequest, { params }: Ctx) {
 
   let { data: student } = await supabaseAdmin
     .from("course_students")
-    .select("id, nombre, email, password_hash")
+    .select("id, nombre, email, password_hash, activo")
     .eq("email", email)
     .maybeSingle();
+
+  // Dar acceso a alguien con la cuenta pausada (o heredada inactiva) la reactiva.
+  if (student && !student.activo) {
+    const { error } = await supabaseAdmin
+      .from("course_students")
+      .update({ activo: true, failed_attempts: 0, locked_until: null })
+      .eq("id", student.id);
+    if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+  }
 
   if (!student) {
     const { data, error } = await supabaseAdmin
       .from("course_students")
       .insert({ nombre: nombre || email.split("@")[0], email, activo: true })
-      .select("id, nombre, email, password_hash")
+      .select("id, nombre, email, password_hash, activo")
       .single();
     if (error || !data) return NextResponse.json({ error: error?.message ?? "No se pudo crear" }, { status: 400 });
     student = data;
@@ -142,7 +151,12 @@ export async function POST(req: NextRequest, { params }: Ctx) {
   let url: string | null = null;
   let emailEnviado = false;
   if (!student.password_hash) {
-    const token = await createToken(student.id, "invitacion");
+    let token: string;
+    try {
+      token = await createToken(student.id, "invitacion");
+    } catch (e) {
+      return NextResponse.json({ error: (e as Error).message }, { status: 500 });
+    }
     url = `${await siteOrigin()}/aula/activar?token=${token}`;
     if (body.enviarEmail !== false) {
       emailEnviado = await sendInvitacion({ to: student.email, nombre: student.nombre, curso: course.titulo, url });

@@ -63,6 +63,18 @@ export async function POST(req: NextRequest) {
       : error.message;
     return NextResponse.json({ error: msg }, { status: 400 });
   }
-  const guardados = horarios.length ? await syncHorarios(data.id, horarios).catch(() => []) : [];
-  return NextResponse.json({ ...data, clases: 0, clasesConVideo: 0, alumnos: 0, horarios: guardados }, { status: 201 });
+  let guardados: Awaited<ReturnType<typeof syncHorarios>> = [];
+  let avisoHorarios: string | undefined;
+  if (horarios.length) {
+    try {
+      guardados = await syncHorarios(data.id, horarios);
+    } catch (e) {
+      console.error("[admin] horarios al crear curso:", (e as Error).message);
+      avisoHorarios = "El curso se creó, pero no se pudieron guardar los horarios. Cargalos desde Ajustes.";
+    }
+  }
+  return NextResponse.json(
+    { ...data, clases: 0, clasesConVideo: 0, alumnos: 0, horarios: guardados, avisoHorarios },
+    { status: 201 }
+  );
 }

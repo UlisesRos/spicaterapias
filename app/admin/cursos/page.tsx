@@ -150,10 +150,12 @@ function NuevoCurso({ onCancel, onCreated }: { onCancel: () => void; onCreated: 
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ titulo, modalidad, fecha_inicio: fecha, horarios: fromDrafts(horarios) }),
-    });
-    const data = await res.json().catch(() => ({}));
+    }).catch(() => null);
     setSaving(false);
+    if (!res) return setError("No se pudo conectar. Revisá tu conexión y probá de nuevo.");
+    const data = await res.json().catch(() => ({}));
     if (!res.ok) return setError(data.error ?? "No se pudo crear el curso.");
+    if (data.avisoHorarios) window.alert(data.avisoHorarios);
     onCreated(data);
   }
 

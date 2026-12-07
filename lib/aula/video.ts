@@ -17,7 +17,11 @@ export function parseVideoInput(input: string): ParsedVideo {
   if (vimeoPlayer) {
     return { provider: "vimeo", ref: vimeoPlayer[2] ? `${vimeoPlayer[1]}/${vimeoPlayer[2]}` : vimeoPlayer[1] };
   }
-  const vimeo = val.match(/vimeo\.com\/(?:.*\/)?(\d+)(?:\/([a-zA-Z0-9]+))?/);
+  // ID = primer número de 6+ dígitos en la ruta; el hash (si hay) va justo después.
+  // En links de showcase/álbum el video está después de /video/.
+  const vimeo =
+    val.match(/vimeo\.com\/[^?#]*\/video\/(\d{6,})(?:\/([a-f0-9]{6,}))?/i) ??
+    val.match(/vimeo\.com\/(?:[^?#]*?\/)??(\d{6,})(?:\/([a-f0-9]{6,}))?/i);
   if (vimeo) {
     return { provider: "vimeo", ref: vimeo[2] ? `${vimeo[1]}/${vimeo[2]}` : vimeo[1] };
   }

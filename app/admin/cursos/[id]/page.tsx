@@ -45,13 +45,19 @@ export default function AdminCursoPage() {
   async function cambiarEstado(estado: Estado) {
     if (!curso || estado === curso.estado) return;
     setSavingEstado(true);
-    const res = await fetch(`/api/admin/cursos/${id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ estado }),
-    });
-    if (res.ok) setCurso(await res.json());
-    setSavingEstado(false);
+    try {
+      const res = await fetch(`/api/admin/cursos/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ estado }),
+      });
+      if (res.ok) setCurso(await res.json());
+      else window.alert("No se pudo cambiar el estado. Probá de nuevo.");
+    } catch {
+      window.alert("No se pudo conectar. Revisá tu conexión y probá de nuevo.");
+    } finally {
+      setSavingEstado(false);
+    }
   }
 
   if (status === "loading") {

@@ -46,6 +46,10 @@ export async function DELETE(_req: NextRequest, { params }: Ctx) {
   const paths = (lessons ?? []).map((l) => l.pdf_path).filter(Boolean) as string[];
   if (paths.length) await supabaseAdmin.storage.from(MATERIALS_BUCKET).remove(paths);
 
-  await supabaseAdmin.from("courses").delete().eq("id", id);
+  const { error } = await supabaseAdmin.from("courses").delete().eq("id", id);
+  if (error) {
+    console.error("[admin]", error.message);
+    return NextResponse.json({ error: "No se pudo completar. Probá de nuevo." }, { status: 500 });
+  }
   return NextResponse.json({ ok: true });
 }

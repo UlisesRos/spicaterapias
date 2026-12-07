@@ -242,9 +242,10 @@ function DarAcceso({
         enviarEmail,
         ...(horarios.length > 0 ? { scheduleId: horario !== SIN_HORARIO ? horario : null } : {}),
       }),
-    });
-    const d = await res.json().catch(() => ({}));
+    }).catch(() => null);
     setSaving(false);
+    if (!res) return setError("No se pudo conectar. Revisá tu conexión y probá de nuevo.");
+    const d = await res.json().catch(() => ({}));
     if (!res.ok) return setError(d.error ?? "No se pudo dar acceso.");
     setNombre("");
     setEmail("");
@@ -445,54 +446,66 @@ function AlumnoRow({
   async function run(fn: () => Promise<void>) {
     setMenu(false);
     setBusy(true);
-    await fn().catch(() => null);
-    setBusy(false);
+    try {
+      await fn();
+    } catch (e) {
+      window.alert(e instanceof Error && e.message ? e.message : "No se pudo completar la acción. Probá de nuevo.");
+    } finally {
+      setBusy(false);
+    }
   }
+
+  /** fetch que lanza un error legible si la respuesta no es OK. */
+  async function call(url: string, init?: RequestInit) {
+    const res = await fetch(url, init);
+    if (!res.ok) {
+      const d = await res.json().catch(() => ({}));
+      throw new Error(
+        res.status === 401 ? "Tu sesión del panel venció. Volvé a ingresar." : d.error ?? "No se pudo completar la acción."
+      );
+    }
+    return res;
+  }
+  const json = (body: unknown): RequestInit => ({
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
 
   const generarEnlace = () =>
     run(async () => {
-      const res = await fetch(`/api/admin/alumnos/${a.id}/enlace`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ cursoId }),
-      });
-      if (res.ok) onEnlace(await res.json());
+      const res = await call(`/api/admin/alumnos/${a.id}/enlace`, { ...json({ cursoId }), method: "POST" });
+      onEnlace(await res.json());
     });
 
   const cerrarSesion = () =>
     run(async () => {
-      await fetch(`/api/admin/alumnos/${a.id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ cerrarSesion: true }),
-      });
+      await call(`/api/admin/alumnos/${a.id}`, json({ cerrarSesion: true }));
       onChange({ sesionAbierta: false });
     });
 
   const toggleAcceso = () =>
     run(async () => {
-      await fetch(`/api/admin/inscripciones/${a.enrollmentId}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ activo: !a.accesoActivo }),
-      });
+      await call(`/api/admin/inscripciones/${a.enrollmentId}`, json({ activo: !a.accesoActivo }));
       onChange({ accesoActivo: !a.accesoActivo });
     });
 
   const cambiarHorario = (scheduleId: string | null) =>
     run(async () => {
-      const res = await fetch(`/api/admin/inscripciones/${a.enrollmentId}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ scheduleId }),
-      });
-      if (res.ok) onChange({ scheduleId });
+      await call(`/api/admin/inscripciones/${a.enrollmentId}`, json({ scheduleId }));
+      onChange({ scheduleId });
+    });
+
+  const reactivarCuenta = () =>
+    run(async () => {
+      await call(`/api/admin/alumnos/${a.id}`, json({ activo: true, desbloquear: true }));
+      onChange({ cuentaActiva: true });
     });
 
   const quitar = () => {
     if (!window.confirm(`¿Quitar a ${a.nombre} de este curso? Su cuenta se conserva para otros cursos.`)) return;
     run(async () => {
-      await fetch(`/api/admin/inscripciones/${a.enrollmentId}`, { method: "DELETE" });
+      await call(`/api/admin/inscripciones/${a.enrollmentId}`, { method: "DELETE" });
       onRemoved();
     });
   };
@@ -500,7 +513,7 @@ function AlumnoRow({
   const eliminarCuenta = () => {
     if (!window.confirm(`¿Eliminar la cuenta de ${a.nombre} (${a.email})? Pierde el acceso a TODOS los cursos y su avance. No se puede deshacer.`)) return;
     run(async () => {
-      await fetch(`/api/admin/alumnos/${a.id}`, { method: "DELETE" });
+      await call(`/api/admin/alumnos/${a.id}`, { method: "DELETE" });
       onRemoved();
     });
   };
@@ -599,6 +612,11 @@ function AlumnoRow({
               {a.sesionAbierta && (
                 <MenuItem icon={<LogOut size={14} />} onClick={cerrarSesion}>
                   Cerrar su sesión abierta
+                </MenuItem>
+              )}
+              {!a.cuentaActiva && (
+                <MenuItem icon={<Play size={14} />} onClick={reactivarCuenta}>
+                  Reactivar cuenta
                 </MenuItem>
               )}
               <MenuItem icon={a.accesoActivo ? <Pause size={14} /> : <Play size={14} />} onClick={toggleAcceso}>

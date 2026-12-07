@@ -47,13 +47,18 @@ export async function PUT(req: NextRequest, { params }: Ctx) {
     return NextResponse.json({ error: "Archivo inválido" }, { status: 400 });
   }
 
-  if (lesson.pdf_path && lesson.pdf_path !== path) {
-    await supabaseAdmin.storage.from(MATERIALS_BUCKET).remove([lesson.pdf_path]);
-  }
-  await supabaseAdmin
+  const { error } = await supabaseAdmin
     .from("course_lessons")
     .update({ pdf_path: path, pdf_nombre: nombre || "Material de la clase.pdf", updated_at: new Date().toISOString() })
     .eq("id", id);
+  if (error) {
+    console.error("[admin]", error.message);
+    return NextResponse.json({ error: "No se pudo completar. Probá de nuevo." }, { status: 500 });
+  }
+  // El archivo anterior se borra recién cuando el nuevo quedó guardado.
+  if (lesson.pdf_path && lesson.pdf_path !== path) {
+    await supabaseAdmin.storage.from(MATERIALS_BUCKET).remove([lesson.pdf_path]);
+  }
   return NextResponse.json({ ok: true, pdf_path: path, pdf_nombre: nombre || "Material de la clase.pdf" });
 }
 
@@ -62,8 +67,12 @@ export async function DELETE(_req: NextRequest, { params }: Ctx) {
   if (authError) return authError;
   const { id } = await params;
   const { data: lesson } = await supabaseAdmin.from("course_lessons").select("pdf_path").eq("id", id).maybeSingle();
+  const { error } = await supabaseAdmin.from("course_lessons").update({ pdf_path: null, pdf_nombre: null }).eq("id", id);
+  if (error) {
+    console.error("[admin]", error.message);
+    return NextResponse.json({ error: "No se pudo completar. Probá de nuevo." }, { status: 500 });
+  }
   if (lesson?.pdf_path) await supabaseAdmin.storage.from(MATERIALS_BUCKET).remove([lesson.pdf_path]);
-  await supabaseAdmin.from("course_lessons").update({ pdf_path: null, pdf_nombre: null }).eq("id", id);
   return NextResponse.json({ ok: true });
 }
 

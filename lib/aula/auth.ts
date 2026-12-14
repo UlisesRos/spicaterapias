@@ -1,6 +1,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import { cookies, headers } from "next/headers";
 import { NextResponse } from "next/server";
+import { cache } from "react";
 import { SignJWT, jwtVerify } from "jose";
 import bcrypt from "bcryptjs";
 import { supabaseAdmin } from "@/lib/supabase";
@@ -25,8 +26,21 @@ export type StudentSession = {
 
 /* ─── Contraseñas ─────────────────────────────────────────────── */
 
+// Costo 10: ~4 veces más rápido que 12 en las funciones de Vercel y sigue
+// dentro de lo recomendado. Los hashes viejos (costo 12) se actualizan solos
+// la próxima vez que el alumno ingresa (ver necesitaRehash).
+const BCRYPT_COST = 10;
+
 export function hashPassword(password: string) {
-  return bcrypt.hash(password, 12);
+  return bcrypt.hash(password, BCRYPT_COST);
+}
+
+export function necesitaRehash(hash: string) {
+  try {
+    return bcrypt.getRounds(hash) !== BCRYPT_COST;
+  } catch {
+    return false;
+  }
 }
 
 export function validarPassword(password: unknown): string | null {
@@ -52,31 +66,32 @@ async function signSession(studentId: string, sessionToken: string, email: strin
  * cualquier otra sesión abierta (otra computadora, otro celular) queda
  * invalidada en el acto. Es la regla de "una sola sesión activa".
  */
-export async function startSession(student: { id: string; email: string }) {
+export async function startSession(
+  student: { id: string; email: string; loginCount?: number | null },
+  extra: Record<string, unknown> = {}
+) {
   const sessionToken = crypto.randomUUID();
   const h = await headers();
   const ip = (h.get("x-forwarded-for") ?? "").split(",")[0].trim() || null;
   const ua = h.get("user-agent")?.slice(0, 300) ?? null;
 
-  const { data: current } = await supabaseAdmin
-    .from("course_students")
-    .select("login_count")
-    .eq("id", student.id)
-    .single();
-
-  await supabaseAdmin
+  // Una sola escritura (antes eran una lectura + una escritura): cada viaje a
+  // la base suma demora al ingreso.
+  const { error } = await supabaseAdmin
     .from("course_students")
     .update({
+      ...extra,
       session_token: sessionToken,
       last_login: new Date().toISOString(),
       last_seen_at: new Date().toISOString(),
-      login_count: (current?.login_count ?? 0) + 1,
+      login_count: (student.loginCount ?? 0) + 1,
       failed_attempts: 0,
       locked_until: null,
       last_ip: ip,
       last_user_agent: ua,
     })
     .eq("id", student.id);
+  if (error) throw new Error("No pudimos iniciar la sesión. Probá de nuevo.");
 
   const jwt = await signSession(student.id, sessionToken, student.email);
   const cookieStore = await cookies();
@@ -98,7 +113,8 @@ export async function endSession() {
  * Devuelve la sesión del alumno si el JWT es válido Y coincide con el
  * session_token vigente en la base Y la cuenta está activa.
  */
-export async function getStudentSession(): Promise<StudentSession | null> {
+// cache(): el layout y la página del aula comparten una sola consulta por pedido.
+export const getStudentSession = cache(async function getStudentSession(): Promise<StudentSession | null> {
   const cookieStore = await cookies();
   const token = cookieStore.get(STUDENT_COOKIE)?.value;
   if (!token) return null;
@@ -121,7 +137,7 @@ export async function getStudentSession(): Promise<StudentSession | null> {
   } catch {
     return null;
   }
-}
+});
 
 /** Para route handlers: devuelve la sesión o una respuesta 401 lista. */
 export async function requireStudent(): Promise<
@@ -145,7 +161,7 @@ const DUMMY_HASH = "$2b$12$jdj4hi6RjAmxruQD6MUwnufVobE0cQixsRZXOazYC9jjE14obRt7a
 const dummyHash = async () => DUMMY_HASH;
 
 export type LoginResult =
-  | { ok: true; student: { id: string; email: string } }
+  | { ok: true; student: { id: string; email: string; loginCount: number | null }; rehash: boolean }
   | { ok: false; error: string; status: number };
 
 export async function authenticate(emailRaw: string, password: string): Promise<LoginResult> {
@@ -154,7 +170,7 @@ export async function authenticate(emailRaw: string, password: string): Promise<
 
   const { data: student } = await supabaseAdmin
     .from("course_students")
-    .select("id, email, password_hash, activo, failed_attempts, locked_until")
+    .select("id, email, password_hash, activo, failed_attempts, locked_until, login_count")
     .eq("email", email)
     .maybeSingle();
 
@@ -202,7 +218,11 @@ export async function authenticate(emailRaw: string, password: string): Promise<
     };
   }
 
-  return { ok: true, student: { id: student.id, email: student.email } };
+  return {
+    ok: true,
+    student: { id: student.id, email: student.email, loginCount: student.login_count },
+    rehash: necesitaRehash(student.password_hash),
+  };
 }
 
 /* ─── Enlaces de un solo uso ──────────────────────────────────── */
@@ -239,7 +259,7 @@ export async function createToken(studentId: string, tipo: TokenTipo): Promise<s
 export type TokenInfo = {
   id: string;
   tipo: TokenTipo;
-  student: { id: string; email: string; nombre: string; tienePassword: boolean };
+  student: { id: string; email: string; nombre: string; tienePassword: boolean; loginCount: number | null };
 };
 
 /** Valida un enlace sin consumirlo (para mostrar el formulario). */
@@ -248,7 +268,7 @@ export async function peekToken(raw: string | undefined | null): Promise<TokenIn
 
   const { data } = await supabaseAdmin
     .from("course_tokens")
-    .select("id, tipo, expires_at, used_at, course_students(id, email, nombre, password_hash, activo)")
+    .select("id, tipo, expires_at, used_at, course_students(id, email, nombre, password_hash, activo, login_count)")
     .eq("token_hash", sha256(raw))
     .maybeSingle();
 
@@ -259,13 +279,14 @@ export async function peekToken(raw: string | undefined | null): Promise<TokenIn
     nombre: string;
     password_hash: string | null;
     activo: boolean;
+    login_count: number | null;
   } | null;
   if (!s || !s.activo) return null;
 
   return {
     id: data.id,
     tipo: data.tipo as TokenTipo,
-    student: { id: s.id, email: s.email, nombre: s.nombre, tienePassword: !!s.password_hash },
+    student: { id: s.id, email: s.email, nombre: s.nombre, tienePassword: !!s.password_hash, loginCount: s.login_count },
   };
 }
 

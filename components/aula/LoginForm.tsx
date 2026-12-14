@@ -1,12 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { AuthHeading, Field, FormMessage, SubmitButton } from "./AuthForm";
 
 export default function LoginForm({ next, motivo }: { next: string; motivo: string | null }) {
-  const router = useRouter();
+  // Despierta el servidor mientras la persona escribe: el ingreso no espera
+  // el arranque en frío de la función.
+  useEffect(() => {
+    fetch("/api/aula/auth/login", { cache: "no-store" }).catch(() => {});
+  }, []);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -27,8 +30,9 @@ export default function LoginForm({ next, motivo }: { next: string; motivo: stri
     }).catch(() => null);
 
     if (res?.ok) {
-      router.replace(next);
-      router.refresh();
+      // Navegación completa: el aula se carga ya con la cookie nueva, sin
+      // depender de la caché del router (antes a veces quedaba girando).
+      window.location.assign(next);
       return;
     }
     const data = await res?.json().catch(() => ({}));

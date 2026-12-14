@@ -52,20 +52,18 @@ export async function getStudentCourses(studentId: string): Promise<StudentCours
   if (courses.length === 0) return [];
 
   const courseIds = courses.map((c) => c.id);
-  const { data: lessons } = await supabaseAdmin
-    .from("course_lessons")
-    .select("id, course_id, orden, titulo")
-    .in("course_id", courseIds)
-    .eq("publicado", true);
-
-  const lessonIds = (lessons ?? []).map((l) => l.id);
-  const { data: progress } = lessonIds.length
-    ? await supabaseAdmin
-        .from("lesson_progress")
-        .select("lesson_id, completed_at, last_viewed_at")
-        .eq("student_id", studentId)
-        .in("lesson_id", lessonIds)
-    : { data: [] };
+  // Clases y avance en paralelo: un viaje a la base menos al entrar al aula.
+  const [{ data: lessons }, { data: progress }] = await Promise.all([
+    supabaseAdmin
+      .from("course_lessons")
+      .select("id, course_id, orden, titulo")
+      .in("course_id", courseIds)
+      .eq("publicado", true),
+    supabaseAdmin
+      .from("lesson_progress")
+      .select("lesson_id, completed_at, last_viewed_at")
+      .eq("student_id", studentId),
+  ]);
 
   const progByLesson = new Map((progress ?? []).map((p) => [p.lesson_id, p]));
 

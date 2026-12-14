@@ -1,7 +1,6 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 import { AuthHeading, Field, FormMessage, SubmitButton } from "./AuthForm";
 
 /** Crear contraseña (invitación) o elegir una nueva (recuperación). */
@@ -16,7 +15,11 @@ export default function PasswordForm({
   nombre: string;
   modo: "invitacion" | "recuperacion";
 }) {
-  const router = useRouter();
+  // Despierta el servidor mientras la persona escribe: el ingreso no espera
+  // el arranque en frío de la función.
+  useEffect(() => {
+    fetch("/api/aula/auth/activar", { cache: "no-store" }).catch(() => {});
+  }, []);
   const [nombre, setNombre] = useState(nombreInicial);
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
@@ -40,8 +43,9 @@ export default function PasswordForm({
     }).catch(() => null);
 
     if (res?.ok) {
-      router.replace("/aula");
-      router.refresh();
+      // Navegación completa: el aula se carga ya con la cookie nueva, sin
+      // depender de la caché del router (antes a veces quedaba girando).
+      window.location.assign("/aula");
       return;
     }
     const data = await res?.json().catch(() => ({}));
